@@ -6,7 +6,6 @@ import {
   IconButton,
   Typography,
   Chip,
-  Avatar,
   Zoom,
   Grow,
   Tooltip,
@@ -17,11 +16,59 @@ import AutoAwesomeIcon from "@mui/icons-material/AutoAwesomeRounded";
 import CloseIcon from "@mui/icons-material/CloseRounded";
 import SendIcon from "@mui/icons-material/SendRounded";
 import PhoneIcon from "@mui/icons-material/PhoneInTalkRounded";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlineRounded";
+import VerifiedIcon from "@mui/icons-material/VerifiedUserRounded";
+import ScheduleIcon from "@mui/icons-material/ScheduleRounded";
+import InventoryIcon from "@mui/icons-material/CategoryRounded";
+import LocalShippingIcon from "@mui/icons-material/LocalShippingRounded";
+import EditNoteIcon from "@mui/icons-material/EditRounded";
+import EventAvailableIcon from "@mui/icons-material/EventAvailableRounded";
+import EcoIcon from "@mui/icons-material/LocalFloristRounded";
+import SellIcon from "@mui/icons-material/LocalOfferRounded";
+import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenuRounded";
+import ShoppingBasketIcon from "@mui/icons-material/ShoppingBasketRounded";
+import GroupsIcon from "@mui/icons-material/PeopleRounded";
+import DiamondIcon from "@mui/icons-material/StarRounded";
 import { faqs, greeting, PHONE } from "./faqData";
 import { respond, thinkingTime, THINKING_STEPS } from "./faqBrain";
 
-const BRAND = "#b8860b"; // שנה לצבע של האתר שלך
-const BRAND_DARK = "#8a6508";
+/* ---------- עיצוב: שחור + זהב ---------- */
+const GOLD = "#d4af37";
+const GOLD_LIGHT = "#f1d98a";
+const GOLD_DARK = "#a67c00";
+const BLACK = "#0b0b0c";
+const PANEL = "#1b1812";
+const TEXT = "#f4ebd0";
+const MUTED = "#a99c78";
+const GOLD_GRADIENT = `linear-gradient(135deg, ${GOLD_LIGHT} 0%, ${GOLD} 45%, ${GOLD_DARK} 100%)`;
+const GOLD_BORDER = "rgba(212,175,55,0.35)";
+
+/* כדי שהפונט יראה יוקרתי, הוסף ב-index.html:
+   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
+   אם לא תוסיף – יוצג פונט ברירת מחדל יפה ולא תהיה שום תקלה. */
+const BODY_FONT = '"Heebo", "Assistant", "Segoe UI", Arial, sans-serif';
+const TITLE_FONT = '"Frank Ruhl Libre", "Heebo", Georgia, serif';
+
+/* ---------- מרווחים בטלפון (אפשר לשחק עם המספרים) ---------- */
+const MOBILE_BOTTOM = 84; // מרווח מהקצה התחתון, בשביל כפתורי הנגישות
+const MOBILE_SIDE = 16; // מרווח מהצד שמאל
+const MOBILE_RIGHT_GAP = 64; // כמה מקום להשאיר מימין (לכפתורי נגישות)
+
+const CHIP_ICONS = {
+  "1": ErrorOutlineIcon,
+  "2": VerifiedIcon,
+  "3": ScheduleIcon,
+  "4": InventoryIcon,
+  "5": LocalShippingIcon,
+  "6": EditNoteIcon,
+  "7": EventAvailableIcon,
+  "8": EcoIcon,
+  "9": SellIcon,
+  "10": RestaurantMenuIcon,
+  "11": ShoppingBasketIcon,
+  "12": GroupsIcon,
+  "13": DiamondIcon,
+};
 
 /* ---------- כפתור צף: רובוט מרחף ---------- */
 function RobotLauncher({ onClick }) {
@@ -40,13 +87,14 @@ function RobotLauncher({ onClick }) {
     <Box
       sx={{
         position: "fixed",
-        bottom: 20,
-        left: 20,
+        bottom: { xs: MOBILE_BOTTOM, sm: 20 },
+        left: { xs: MOBILE_SIDE, sm: 20 },
         zIndex: 1300,
         display: "flex",
         alignItems: "center",
         gap: 1,
         direction: "rtl",
+        fontFamily: BODY_FONT,
       }}
     >
       <Box
@@ -57,21 +105,21 @@ function RobotLauncher({ onClick }) {
           position: "relative",
           width: 68,
           height: 68,
-          border: "none",
           borderRadius: "50%",
           cursor: "pointer",
-          color: "#fff",
-          background: `linear-gradient(135deg, ${BRAND}, ${BRAND_DARK})`,
-          boxShadow: "0 8px 24px rgba(138,101,8,0.45)",
+          color: GOLD_LIGHT,
+          background: `radial-gradient(circle at 30% 25%, #2a2518, ${BLACK} 70%)`,
+          border: `2px solid ${GOLD}`,
+          boxShadow: `0 8px 28px rgba(0,0,0,0.55), 0 0 18px rgba(212,175,55,0.45)`,
           animation: "floaty 3s ease-in-out infinite",
           display: "grid",
           placeItems: "center",
           "&::before": {
             content: '""',
             position: "absolute",
-            inset: 0,
+            inset: -2,
             borderRadius: "50%",
-            border: `2px solid ${BRAND}`,
+            border: `2px solid ${GOLD}`,
             animation: "pulse 2.4s ease-out infinite",
           },
           "&:hover": { transform: "scale(1.07)" },
@@ -89,16 +137,16 @@ function RobotLauncher({ onClick }) {
         <Box
           sx={{
             position: "absolute",
-            top: -4,
-            right: -4,
-            bgcolor: "#fff",
-            color: BRAND_DARK,
+            top: -5,
+            right: -5,
+            background: GOLD_GRADIENT,
+            color: BLACK,
             borderRadius: "50%",
             width: 24,
             height: 24,
             display: "grid",
             placeItems: "center",
-            boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.5)",
           }}
         >
           <AutoAwesomeIcon sx={{ fontSize: 15 }} />
@@ -110,17 +158,20 @@ function RobotLauncher({ onClick }) {
           elevation={6}
           onClick={onClick}
           sx={{
-            px: 1.8,
+            px: 2,
             py: 1,
             borderRadius: 3,
             cursor: "pointer",
             fontSize: 14,
-            fontWeight: 600,
-            color: BRAND_DARK,
+            fontWeight: 500,
+            fontFamily: BODY_FONT,
+            color: GOLD_LIGHT,
+            bgcolor: BLACK,
+            border: `1px solid ${GOLD_BORDER}`,
             display: { xs: "none", sm: "block" },
           }}
         >
-          שלום! אפשר לעזור? 👋
+          שלום! אפשר לעזור? ✨
         </Paper>
       </Fade>
     </Box>
@@ -130,7 +181,7 @@ function RobotLauncher({ onClick }) {
 /* ---------- אנימציית "חושבת" עם שלבים ---------- */
 function Thinking({ step }) {
   return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 1.8, py: 1.2 }}>
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, px: 1.8, py: 1.2 }}>
       <Box sx={{ display: "flex", gap: 0.5 }}>
         {[0, 1, 2].map((i) => (
           <Box
@@ -139,7 +190,7 @@ function Thinking({ step }) {
               width: 7,
               height: 7,
               borderRadius: "50%",
-              bgcolor: BRAND,
+              bgcolor: GOLD,
               animation: "blink 1.2s infinite",
               animationDelay: `${i * 0.2}s`,
               "@keyframes blink": {
@@ -150,7 +201,7 @@ function Thinking({ step }) {
           />
         ))}
       </Box>
-      <Typography variant="caption" sx={{ color: "text.secondary" }}>
+      <Typography variant="caption" sx={{ color: MUTED, fontFamily: BODY_FONT }}>
         {THINKING_STEPS[step]}
       </Typography>
     </Box>
@@ -210,16 +261,23 @@ export default function FaqWidget() {
           dir="rtl"
           sx={{
             position: "fixed",
-            bottom: 20,
-            left: 20,
-            width: { xs: "calc(100vw - 32px)", sm: 370 },
-            height: { xs: "75vh", sm: 560 },
-            maxHeight: "calc(100vh - 40px)",
+            bottom: { xs: MOBILE_BOTTOM, sm: 20 },
+            left: { xs: MOBILE_SIDE, sm: 20 },
+            width: { xs: `calc(100vw - ${MOBILE_SIDE + MOBILE_RIGHT_GAP}px)`, sm: 380 },
+            height: { xs: "min(72dvh, 560px)", sm: 580 },
+            maxHeight: {
+              xs: `calc(100dvh - ${MOBILE_BOTTOM + 24}px)`,
+              sm: "calc(100vh - 40px)",
+            },
             display: open ? "flex" : "none",
             flexDirection: "column",
             borderRadius: 4,
             overflow: "hidden",
             zIndex: 1300,
+            bgcolor: BLACK,
+            fontFamily: BODY_FONT,
+            border: `1px solid ${GOLD_BORDER}`,
+            boxShadow: "0 24px 70px rgba(0,0,0,0.65), 0 0 30px rgba(212,175,55,0.12)",
           }}
         >
           {/* כותרת */}
@@ -229,19 +287,53 @@ export default function FaqWidget() {
               alignItems: "center",
               gap: 1.5,
               p: 2,
-              color: "#fff",
-              background: `linear-gradient(135deg, ${BRAND}, ${BRAND_DARK})`,
+              background: `linear-gradient(135deg, ${BLACK}, #1d1910)`,
+              borderBottom: `1px solid ${GOLD_BORDER}`,
             }}
           >
-            <Avatar sx={{ bgcolor: "rgba(255,255,255,0.25)", width: 42, height: 42 }}>
+            <Box
+              sx={{
+                width: 46,
+                height: 46,
+                borderRadius: "50%",
+                display: "grid",
+                placeItems: "center",
+                flexShrink: 0,
+                color: GOLD_LIGHT,
+                background: `radial-gradient(circle at 30% 25%, #2a2518, ${BLACK} 70%)`,
+                border: `1.5px solid ${GOLD}`,
+                boxShadow: "0 0 14px rgba(212,175,55,0.35)",
+              }}
+            >
               <SmartToyIcon />
-            </Avatar>
-            <Box sx={{ flex: 1 }}>
-              <Typography fontWeight={700}>עוזרת AI · הפנינה</Typography>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.7 }}>
-                <Box sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: "#4ade80" }} />
-                <Typography variant="caption" sx={{ opacity: 0.9 }}>
-                  מוכנה לעזור
+            </Box>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography
+                sx={{
+                  fontFamily: TITLE_FONT,
+                  fontWeight: 700,
+                  fontSize: 19,
+                  letterSpacing: 0.3,
+                  background: GOLD_GRADIENT,
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  lineHeight: 1.2,
+                }}
+              >
+                קייטרינג הפנינה
+              </Typography>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mt: 0.3 }}>
+                <Box
+                  sx={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: "50%",
+                    bgcolor: "#4ade80",
+                    boxShadow: "0 0 8px #4ade80",
+                  }}
+                />
+                <Typography variant="caption" sx={{ color: MUTED, fontFamily: BODY_FONT }}>
+                  העוזרת הדיגיטלית שלך · זמינה עכשיו
                 </Typography>
               </Box>
             </Box>
@@ -249,13 +341,27 @@ export default function FaqWidget() {
               <IconButton
                 component="a"
                 href={`tel:${PHONE.trim().replace(/-/g, "")}`}
-                sx={{ color: "#fff" }}
+                size="small"
+                sx={{
+                  color: GOLD_LIGHT,
+                  border: `1px solid ${GOLD_BORDER}`,
+                  "&:hover": { bgcolor: "rgba(212,175,55,0.12)" },
+                }}
               >
-                <PhoneIcon />
+                <PhoneIcon fontSize="small" />
               </IconButton>
             </Tooltip>
-            <IconButton onClick={() => setOpen(false)} sx={{ color: "#fff" }} aria-label="סגור">
-              <CloseIcon />
+            <IconButton
+              onClick={() => setOpen(false)}
+              size="small"
+              sx={{
+                color: GOLD_LIGHT,
+                border: `1px solid ${GOLD_BORDER}`,
+                "&:hover": { bgcolor: "rgba(212,175,55,0.12)" },
+              }}
+              aria-label="סגור"
+            >
+              <CloseIcon fontSize="small" />
             </IconButton>
           </Box>
 
@@ -265,10 +371,12 @@ export default function FaqWidget() {
               flex: 1,
               overflowY: "auto",
               p: 2,
-              bgcolor: "#faf7f2",
+              background: `radial-gradient(circle at 50% 0%, #1f1b11 0%, #0f0e0b 70%)`,
               display: "flex",
               flexDirection: "column",
-              gap: 1.2,
+              gap: 1.4,
+              "&::-webkit-scrollbar": { width: 6 },
+              "&::-webkit-scrollbar-thumb": { background: "rgba(212,175,55,0.3)", borderRadius: 3 },
             }}
           >
             {messages.map((m, i) => {
@@ -278,21 +386,34 @@ export default function FaqWidget() {
                   key={i}
                   sx={{
                     alignSelf: isUser ? "flex-start" : "flex-end",
-                    maxWidth: "85%",
+                    maxWidth: "88%",
                   }}
                 >
                   <Typography
                     component="div"
                     sx={{
                       whiteSpace: "pre-line",
-                      fontSize: 14.5,
-                      lineHeight: 1.6,
-                      px: 1.8,
-                      py: 1.2,
-                      boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
+                      fontFamily: BODY_FONT,
+                      fontSize: 15,
+                      fontWeight: 400,
+                      lineHeight: 1.75,
+                      letterSpacing: 0.1,
+                      px: 2,
+                      py: 1.3,
                       borderRadius: isUser ? "18px 18px 4px 18px" : "18px 18px 18px 4px",
-                      bgcolor: isUser ? BRAND : "#fff",
-                      color: isUser ? "#fff" : "text.primary",
+                      ...(isUser
+                        ? {
+                            background: GOLD_GRADIENT,
+                            color: "#1a1405",
+                            fontWeight: 500,
+                            boxShadow: "0 4px 14px rgba(212,175,55,0.25)",
+                          }
+                        : {
+                            bgcolor: PANEL,
+                            color: TEXT,
+                            border: `1px solid ${GOLD_BORDER}`,
+                            boxShadow: "0 4px 14px rgba(0,0,0,0.35)",
+                          }),
                     }}
                   >
                     {m.text}
@@ -300,7 +421,7 @@ export default function FaqWidget() {
 
                   {/* הצעות המשך מהבוט */}
                   {!isUser && i === lastIndex && !typing && m.suggestions?.length > 0 && (
-                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.7, mt: 1 }}>
+                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.8, mt: 1.2 }}>
                       {m.suggestions.map((s) => (
                         <Chip
                           key={s}
@@ -308,10 +429,12 @@ export default function FaqWidget() {
                           size="small"
                           onClick={() => ask(s)}
                           sx={{
-                            bgcolor: "rgba(184,134,11,0.12)",
-                            color: BRAND_DARK,
-                            fontWeight: 600,
-                            "&:hover": { bgcolor: "rgba(184,134,11,0.25)" },
+                            bgcolor: "rgba(212,175,55,0.12)",
+                            color: GOLD_LIGHT,
+                            fontFamily: BODY_FONT,
+                            fontWeight: 500,
+                            border: `1px solid ${GOLD_BORDER}`,
+                            "&:hover": { bgcolor: "rgba(212,175,55,0.28)" },
                           }}
                         />
                       ))}
@@ -324,9 +447,9 @@ export default function FaqWidget() {
               <Box
                 sx={{
                   alignSelf: "flex-end",
-                  bgcolor: "#fff",
+                  bgcolor: PANEL,
+                  border: `1px solid ${GOLD_BORDER}`,
                   borderRadius: "18px 18px 18px 4px",
-                  boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
                 }}
               >
                 <Thinking step={step} />
@@ -339,35 +462,52 @@ export default function FaqWidget() {
           <Box
             sx={{
               display: "flex",
-              gap: 0.8,
+              gap: 0.9,
               overflowX: "auto",
               px: 1.5,
-              py: 1,
-              bgcolor: "#fff",
-              borderTop: "1px solid #eee",
+              py: 1.1,
+              bgcolor: BLACK,
+              borderTop: `1px solid ${GOLD_BORDER}`,
               "&::-webkit-scrollbar": { display: "none" },
               scrollbarWidth: "none",
             }}
           >
-            {faqs.filter((f) => f.quick !== false).map((f) => (
-              <Chip
-                key={f.id}
-                label={f.label}
-                onClick={() => ask(f.question)}
-                variant="outlined"
-                sx={{
-                  flexShrink: 0,
-                  borderColor: BRAND,
-                  color: BRAND_DARK,
-                  fontWeight: 500,
-                  "&:hover": { bgcolor: "rgba(184,134,11,0.1)" },
-                }}
-              />
-            ))}
+            {faqs
+              .filter((f) => f.quick !== false)
+              .map((f) => {
+                const Icon = CHIP_ICONS[f.id];
+                return (
+                  <Chip
+                    key={f.id}
+                    label={f.label}
+                    icon={Icon ? <Icon sx={{ fontSize: 17 }} /> : undefined}
+                    onClick={() => ask(f.question)}
+                    variant="outlined"
+                    sx={{
+                      flexShrink: 0,
+                      borderColor: GOLD_BORDER,
+                      color: GOLD_LIGHT,
+                      fontFamily: BODY_FONT,
+                      fontWeight: 500,
+                      "& .MuiChip-icon": { color: GOLD, marginInlineStart: "8px", marginInlineEnd: "-4px" },
+                      "&:hover": { bgcolor: "rgba(212,175,55,0.15)", borderColor: GOLD },
+                    }}
+                  />
+                );
+              })}
           </Box>
 
           {/* שורת כתיבה */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, p: 1.5, bgcolor: "#fff" }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              p: 1.5,
+              bgcolor: BLACK,
+              borderTop: `1px solid rgba(212,175,55,0.15)`,
+            }}
+          >
             <TextField
               fullWidth
               size="small"
@@ -375,19 +515,30 @@ export default function FaqWidget() {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && ask(input)}
               placeholder="כתבו שאלה..."
-              InputProps={{ sx: { borderRadius: 6, bgcolor: "#f4f1ec" } }}
+              InputProps={{
+                sx: {
+                  borderRadius: 6,
+                  bgcolor: PANEL,
+                  color: TEXT,
+                  fontFamily: BODY_FONT,
+                  border: `1px solid ${GOLD_BORDER}`,
+                  "&.Mui-focused": { borderColor: GOLD, boxShadow: "0 0 0 2px rgba(212,175,55,0.18)" },
+                  "& input::placeholder": { color: MUTED, opacity: 1 },
+                },
+              }}
               sx={{ "& fieldset": { border: "none" } }}
             />
             <IconButton
               onClick={() => ask(input)}
               disabled={typing}
               sx={{
-                color: "#fff",
-                bgcolor: BRAND,
-                "&:hover": { bgcolor: BRAND_DARK },
-                "&.Mui-disabled": { bgcolor: "#d9cfae", color: "#fff" },
+                color: "#1a1405",
+                background: GOLD_GRADIENT,
+                "&:hover": { filter: "brightness(1.08)" },
+                "&.Mui-disabled": { background: "#3a3320", color: "#7a6d48" },
                 "& svg": { transform: "scaleX(-1)" },
               }}
+              aria-label="שלח"
             >
               <SendIcon />
             </IconButton>

@@ -1111,26 +1111,53 @@ app.get('/api/events-pending',authenticateToken, async (req, res) => {
 
 
 
-       /*Contact , יצירת קשר עם המנהל  */
+    
+//---------------------------------------------------------------------------
+/* Contact - יצירת קשר עם המנהל */
 //---------------------------------------------------------------------------
 app.post('/api/contact', async (req, res) => {
-  console.log("הגעתי לפנייה ");
-  
   const { fullName, phone, message } = req.body;
 
-  if (!fullName || !phone || !message) {  // בדיקת אם כל השדות מלאים
+  if (!fullName || !phone || !message) {
     return res.status(400).json({ message: 'נא למלא את כל השדות!' });
-  } // יצירת התאריך הנוכחי
-   const currentDate = new Date();
-  const sql = 'INSERT INTO contact (full_name, phone, message, created_at) VALUES (?, ?, ? , ?)'; // הכנת השאילתה להוספת נתונים לטבלה contact_us
-  try {   // ביצוע השאילתה
-    const [results] = await connection.execute(sql, [fullName, phone, message, currentDate]);
+  }
+
+  const currentDate = new Date();
+  const sql = 'INSERT INTO contact (full_name, phone, message, created_at) VALUES (?, ?, ?, ?)';
+
+  try {
+    await connection.execute(sql, [fullName, phone, message, currentDate]);
+
+    // שליחת מייל ברקע
+    (async () => {
+      try {
+        const templatePath = path.join(__dirname, 'templates', 'contactEmailTemplate.html');
+        let emailTemplate = fs.readFileSync(templatePath, 'utf8');
+
+        emailTemplate = emailTemplate
+          .replace('{{fullName}}', () => escapeHtml(fullName))
+          .replace('{{phone}}', () => escapeHtml(phone));
+
+        await resend.emails.send({
+          from: 'קייטרינג הפנינה <orders@cateringhapnina.co.il>',
+          to: 'elyasaf852@gmail.com',
+          subject: 'התקבלה פנייה חדשה באתר',
+          html: emailTemplate,
+        });
+
+        console.log('✔ מייל פנייה נשלח בהצלחה');
+      } catch (mailErr) {
+        console.error('❌ שגיאה בשליחת מייל הפנייה דרך Resend:', mailErr);
+      }
+    })();
+
     res.status(200).json({ message: 'הודעה נשמרה בהצלחה!' });
   } catch (err) {
     console.error('שגיאה בשמירת הנתונים:', err);
     res.status(500).json({ message: 'שגיאה בשמירת ההודעה' });
   }
 });
+
 //------------- קבלת הודעות למנהל-------------------------------------------
 app.get('/api/getMessages',authenticateToken, async (req, res) => {
   try {

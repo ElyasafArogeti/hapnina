@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
@@ -7,6 +7,10 @@ import NavbarAll from './NavbarAll';
 
 
 import DescriptionIcon from '@mui/icons-material/Description';
+import UploadFileIcon from '@mui/icons-material/UploadFile';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import DownloadIcon from '@mui/icons-material/Download';
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 
 
 import { FaSearch } from 'react-icons/fa';  // אייקון חיפוש
@@ -52,6 +56,13 @@ const [ordersForSearch, setOrdersForSearch] = useState([]);  // מציג את כ
 const [snackbarMessage, setSnackbarMessage] = useState('');
 const [snackbarSeverity, setSnackbarSeverity] = useState('success');
 
+// ---- קבצי PDF סגורים ----
+const [pdfFiles, setPdfFiles] = useState({});          // { [order.user_id]: { file_name, uploaded_at } }
+const [pdfBusyId, setPdfBusyId] = useState(null);      // ההזמנה שכרגע מבצעים עליה פעולה
+const [pdfToDelete, setPdfToDelete] = useState(null);  // ההזמנה שה-PDF שלה עומד להימחק
+const pdfInputRef = useRef(null);
+const pdfTarget = useRef(null);
+
 const token = localStorage.getItem('authToken');
 
 //-------------------------------
@@ -81,6 +92,119 @@ const token = localStorage.getItem('authToken');
     };
     fetchInventory();
   }, []);
+
+//-------------רשימת ה-PDF השמורים------------------------------
+  const fetchPdfFiles = async () => {
+    try {
+      const response = await axiosInstance.get('/api/ClosedOrders/files', { headers: { Authorization: `Bearer ${token}` } });
+      const list = Array.isArray(response.data) ? response.data : [];
+      setPdfFiles(Object.fromEntries(list.map((f) => [f.order_id, f])));
+    } catch (error) {
+      console.error('Error fetching PDF files:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchPdfFiles();
+  }, []);
+
+  const showMessage = (message, severity = 'success') => {
+    setSnackbarMessage(message);
+    setSnackbarSeverity(severity);
+    setOpenSnackbar(true);
+  };
+
+//-------------העלאת PDF להזמנה------------------------------
+  const handlePdfPick = (order) => {
+    pdfTarget.current = order;
+    pdfInputRef.current.value = ''; // מאפשר לבחור שוב את אותו קובץ
+    pdfInputRef.current.click();
+  };
+
+  const handlePdfChosen = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    const order = pdfTarget.current;
+    if (!file || !order) return;
+    if (file.type !== 'application/pdf') {
+      showMessage('אפשר להעלות קובץ PDF בלבד', 'warning');
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      showMessage('הקובץ גדול מדי (מקסימום 15MB)', 'warning');
+      return;
+    }
+    setPdfBusyId(order.user_id);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      await axiosInstance.post(`/api/ClosedOrders/upload/${order.user_id}`, fd, {
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' },
+      });
+      await fetchPdfFiles();
+      showMessage('הקובץ נשמר בהצלחה');
+    } catch (error) {
+      console.error('Error uploading PDF:', error);
+      showMessage('שגיאה בהעלאת הקובץ', 'error');
+    } finally {
+      setPdfBusyId(null);
+    }
+  };
+
+  const fetchPdfBlob = async (orderId) => {
+    const response = await axiosInstance.get(`/api/ClosedOrders/file/${orderId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      responseType: 'blob',
+    });
+    return new Blob([response.data], { type: 'application/pdf' });
+  };
+
+  const handlePdfView = async (order) => {
+    setPdfBusyId(order.user_id);
+    try {
+      const blob = await fetchPdfBlob(order.user_id);
+      window.open(URL.createObjectURL(blob), '_blank');
+    } catch (error) {
+      console.error('Error opening PDF:', error);
+      showMessage('שגיאה בפתיחת הקובץ', 'error');
+    } finally {
+      setPdfBusyId(null);
+    }
+  };
+
+  const handlePdfDownload = async (order) => {
+    setPdfBusyId(order.user_id);
+    try {
+      const blob = await fetchPdfBlob(order.user_id);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (pdfFiles[order.user_id] && pdfFiles[order.user_id].file_name) || `הזמנה - ${order.owner_name}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error downloading PDF:', error);
+      showMessage('שגיאה בהורדת הקובץ', 'error');
+    } finally {
+      setPdfBusyId(null);
+    }
+  };
+
+  const handlePdfDelete = async () => {
+    const order = pdfToDelete;
+    setPdfToDelete(null);
+    if (!order) return;
+    setPdfBusyId(order.user_id);
+    try {
+      await axiosInstance.delete(`/api/ClosedOrders/file/${order.user_id}`, { headers: { Authorization: `Bearer ${token}` } });
+      await fetchPdfFiles();
+      showMessage('הקובץ נמחק');
+    } catch (error) {
+      console.error('Error deleting PDF:', error);
+      showMessage('שגיאה במחיקת הקובץ', 'error');
+    } finally {
+      setPdfBusyId(null);
+    }
+  };
   
   
 
@@ -340,6 +464,9 @@ const editOrderDetails = (order) => {
         <FaSearch className={styles.searchIcon} />
       </div>
 
+      {/* שדה בחירת קובץ נסתר (משמש את כפתורי ההעלאה בטבלה) */}
+      <input ref={pdfInputRef} type="file" accept="application/pdf" style={{ display: 'none' }} onChange={handlePdfChosen} />
+
 
       <table className={styles.table} dir="rtl">
         <thead>
@@ -350,6 +477,7 @@ const editOrderDetails = (order) => {
             <th className={styles.th}>מספר מוזמנים</th>
           
             <th className={styles.th}>צפייה / עריכה בהזמנה</th>
+            <th className={styles.th}>PDF סגור</th>
              <th className={styles.th}>ביצוע חישוב מחדש </th>
             <th className={styles.th}>מחיקה</th>
           </tr>
@@ -371,6 +499,25 @@ const editOrderDetails = (order) => {
                </div>
              </td>
 
+               {/* PDF סגור: העלאה / צפייה / הורדה / החלפה / מחיקה */}
+               <td className={styles.td}>
+                 {pdfBusyId === order.user_id ? (
+                   <span>טוען...</span>
+                 ) : pdfFiles[order.user_id] ? (
+                   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px' }}>
+                     <PictureAsPdfIcon style={{ color: '#B71C1C' }} titleAccess={`הועלה ב-${new Date(pdfFiles[order.user_id].uploaded_at).toLocaleDateString('he-IL')}`} />
+                     <VisibilityIcon style={{ cursor: 'pointer' }} titleAccess="צפייה" onClick={() => handlePdfView(order)} />
+                     <DownloadIcon style={{ cursor: 'pointer' }} titleAccess="הורדה" onClick={() => handlePdfDownload(order)} />
+                     <UploadFileIcon style={{ cursor: 'pointer' }} titleAccess="החלף קובץ" onClick={() => handlePdfPick(order)} />
+                     <DeleteIcon style={{ cursor: 'pointer', color: '#6B1E2E' }} titleAccess="מחק PDF" onClick={() => setPdfToDelete(order)} />
+                   </div>
+                 ) : (
+                   <button className={styles.blue} onClick={() => handlePdfPick(order)}>
+                     העלה PDF
+                   </button>
+                 )}
+               </td>
+
                <td className={styles.td}>
                <button className={styles.blue} onClick={() => OpenEditingOrder(order)} >
                  פתיחה </button>      
@@ -385,7 +532,7 @@ const editOrderDetails = (order) => {
 
              </tr>
            ))}
-         {orders.length === 0 && <tr><td colSpan="6">לא נמצאו הזמנות</td></tr>}
+         {orders.length === 0 && <tr><td colSpan="8">לא נמצאו הזמנות</td></tr>}
           
 
          </tbody>
@@ -471,12 +618,31 @@ const editOrderDetails = (order) => {
         <DialogTitle>אישור מחיקת הזמנה</DialogTitle>
         <DialogContent>
           <p>האם אתה בטוח שברצונך למחוק את ההזמנה של  {orderToDelete?.owner_name}<br/>  פעולה זו לא ניתנת לביטול</p>
+          {orderToDelete && pdfFiles[orderToDelete.user_id] && (
+            <p style={{ color: '#B71C1C', fontWeight: 700 }}>שים לב: ללקוח הזה יש PDF סגור שמור. ודא שהורדת אותו לפני המחיקה.</p>
+          )}
         </DialogContent>
         <DialogActions>
           <Button onClick={handleDeleteDialogClose} color="primary">
             ביטול
           </Button>
           <Button onClick={handleDeleteOrder} color="secondary">
+            מחיקה
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+    {/* אישור מחיקת PDF */}
+    <Dialog open={!!pdfToDelete} onClose={() => setPdfToDelete(null)}>
+        <DialogTitle>מחיקת PDF</DialogTitle>
+        <DialogContent>
+          <p>למחוק את ה-PDF השמור של {pdfToDelete?.owner_name}? ההזמנה עצמה לא תימחק.</p>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPdfToDelete(null)} color="primary">
+            ביטול
+          </Button>
+          <Button onClick={handlePdfDelete} color="secondary">
             מחיקה
           </Button>
         </DialogActions>

@@ -1452,6 +1452,117 @@ app.delete('/api/deleteImage/:public_id',authenticateToken, async (req, res) => 
 });
 
 
+//--------------------העלת קובץ PDF --------------------------------------------------------------------------
+/* =====================================================================
+            נתיבים שמעלית קובץ של לקוח לקלודנרי 
+   ===================================================================== */
+
+
+//--------Cloudinary---קבצי PDF של הזמנות סגורות, בתיקייה נפרדת close_orders -----------------------
+const pdfUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024 }, // עד 15MB
+  fileFilter: (req, file, cb) =>
+    file.mimetype === 'application/pdf' ? cb(null, true) : cb(new Error('PDF only')),
+});
+
+const CLOSE_ORDERS_FOLDER = 'close_orders';
+const closeOrderPublicId = (orderId) => `${CLOSE_ORDERS_FOLDER}/order_${Number(orderId)}.pdf`; // בקבצי raw הסיומת היא חלק מה-id
+const RAW_PRIVATE = { resource_type: 'raw', type: 'authenticated' }; // פרטי: נפתח רק דרך השרת שלך (עם הטוקן)
+
+//--------רשימת כל ה-PDF השמורים ---------------------------------------------------------------
+app.get('/api/ClosedOrders/files', authenticateToken, async (req, res) => {
+  try {
+    const result = await cloudinary.api.resources({
+      ...RAW_PRIVATE,
+      prefix: `${CLOSE_ORDERS_FOLDER}/`,
+      max_results: 500,
+      context: true,
+    });
+    const files = result.resources
+      .map((r) => {
+        const m = r.public_id.match(/order_(\d+)\.pdf$/);
+        if (!m) return null;
+        return {
+          order_id: Number(m[1]),
+          file_name: r.context?.custom?.file_name || `הזמנה-${m[1]}.pdf`,
+          uploaded_at: r.created_at,
+        };
+      })
+      .filter(Boolean);
+    res.json(files);
+  } catch (err) {
+    console.error('Error listing closed orders:', err);
+    res.status(500).json({ message: 'שגיאה בשליפת הקבצים' });
+  }
+});
+
+//--------העלאה / החלפה של PDF להזמנה ----------------------------------------------------------
+app.post('/api/ClosedOrders/upload/:orderId', authenticateToken, (req, res) => {
+  pdfUpload.single('file')(req, res, async (uploadErr) => {
+    if (uploadErr || !req.file) {
+      return res.status(400).json({ message: uploadErr?.message || 'לא התקבל קובץ' });
+    }
+    try {
+      const fileName = Buffer.from(req.file.originalname, 'latin1').toString('utf8'); // תיקון שמות בעברית
+      await new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          {
+            ...RAW_PRIVATE,
+            public_id: closeOrderPublicId(req.params.orderId),
+            asset_folder: CLOSE_ORDERS_FOLDER, // מבטיח שהקובץ יופיע בתיקייה גם במצב Dynamic folders
+            overwrite: true,
+            invalidate: true,
+            context: { file_name: fileName },
+          },
+          (error, result) => (error ? reject(error) : resolve(result))
+        );
+        stream.end(req.file.buffer);
+      });
+      res.json({ ok: true });
+    } catch (err) {
+      console.error('Error uploading closed order PDF:', err);
+      res.status(500).json({ message: 'שגיאה בשמירת הקובץ' });
+    }
+  });
+});
+
+//--------צפייה / הורדה: השרת מושך מ-Cloudinary ומעביר הלאה (נשאר מוגן בטוקן) -------------------
+app.get('/api/ClosedOrders/file/:orderId', authenticateToken, async (req, res) => {
+  try {
+    const signedUrl = cloudinary.url(closeOrderPublicId(req.params.orderId), {
+      ...RAW_PRIVATE,
+      sign_url: true,
+      secure: true,
+    });
+    const cloudRes = await fetch(signedUrl);
+    if (!cloudRes.ok) return res.status(404).json({ message: 'לא נמצא קובץ' });
+    const buffer = Buffer.from(await cloudRes.arrayBuffer());
+    res.setHeader('Content-Type', 'application/pdf');
+    res.send(buffer);
+  } catch (err) {
+    console.error('Error fetching closed order PDF:', err);
+    res.status(500).json({ message: 'שגיאה בשליפת הקובץ' });
+  }
+});
+
+//--------מחיקת ה-PDF (ההזמנה עצמה לא נמחקת) ---------------------------------------------------
+app.delete('/api/ClosedOrders/file/:orderId', authenticateToken, async (req, res) => {
+  try {
+    await cloudinary.uploader.destroy(closeOrderPublicId(req.params.orderId), { ...RAW_PRIVATE, invalidate: true });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Error deleting closed order PDF:', err);
+    res.status(500).json({ message: 'שגיאה במחיקה' });
+  }
+});
+
+
+
+
+
+
+//------------------------------------------------------------------------------------------------
   // 🧱 קבצים סטטיים של React
     app.use(express.static(path.join(__dirname, '../client/build')));
     app.get('*', (req, res) => {

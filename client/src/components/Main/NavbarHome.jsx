@@ -19,7 +19,7 @@ import logokoshr from "../../assets/imgs/logokoshr.png";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import barmitzvah from "../../assets/imgs/barmitzvah.png";
-
+import { HiChevronDoubleDown } from "react-icons/hi";
 
 
 
@@ -350,81 +350,111 @@ return (
         </Link>
       ))}
 
-      {/* תפריט הזמנות אונליין */}
-      <Box
-        onMouseEnter={() => setIsDropdownOpen(true)}
-        onMouseLeave={() => setIsDropdownOpen(false)}
-        sx={{ position: "relative" }}
+    
+{/* תפריט הזמנות אונליין */}
+<Box
+  onMouseEnter={() => setIsDropdownOpen(true)}
+  onMouseLeave={() => setIsDropdownOpen(false)}
+  sx={{ position: "relative" }}
+>
+  <Box
+    sx={{
+      display: "flex",
+      alignItems: "center",
+      gap: 0.7,
+    }}
+  >
+    
+  <HiChevronDoubleDown  style={{ color: "#FFD700", fontSize: "0.85rem" ,  cursor: "pointer" }} />
+  
+ 
+    <Link
+      component={RouterLink}
+      to="/OrdersOnline"
+      underline="none"
+      sx={{
+        color: "#FFF",
+        fontSize: { md: "0.85rem", lg: "0.95rem" },
+        cursor: "pointer",
+        transition: "color 0.3s ease",
+        "&:hover": { color: "#FFD700" },
+      }}
+    >
+      הזמנות אונליין
+    </Link>
+
+    <Box
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDropdownOpen((prev) => !prev);
+      }}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        cursor: "pointer",
+        color: "#FFD700",
+        fontSize: "0.85rem",
+        gap: 0.3,
+      }}
+    >
+    <HiChevronDoubleDown />
+    
+    </Box>
+  </Box>
+
+  <AnimatePresence>
+    {isDropdownOpen && (
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -10 }}
+        transition={{ duration: 0.25 }}
+        style={{
+          position: "absolute",
+          top: "100%",
+          right: 0,
+          paddingTop: 12,
+          backgroundColor: "#080808",
+          boxShadow: "0 8px 25px rgba(0,0,0,0.5)",
+          borderRadius: "0 0 8px 8px",
+          overflow: "hidden",
+          zIndex: 999,
+          minWidth: 210,
+        }}
       >
-        <Link
-          component={RouterLink}
-          to="/OrdersOnline"
-          underline="none"
-          sx={{
-            color: "#FFF",
-            fontSize: { md: "0.85rem", lg: "0.95rem" },
-            cursor: "pointer",
-            transition: "color 0.3s ease",
-            "&:hover": {
-              color: "#FFD700",
-            },
-          }}
-        >
-          הזמנות אונליין
-        </Link>
+        {dropdownItems.map((item) => (
+          <Box
+            key={item.label}
+            onClick={() => {
+              if (item.onClick) {
+                item.onClick();
+              } else {
+                navigate(item.to);
+              }
+              setIsDropdownOpen(false);
+            }}
+            sx={{
+              padding: "10px 20px",
+              color: "#FFF",
+              fontSize: "0.95rem",
+              cursor: "pointer",
+              transition: "background-color 0.3s ease, color 0.3s ease",
+              "&:hover": {
+                backgroundColor: "#222",
+                color: "#FFD700",
+              },
+            }}
+          >
+            {item.label}
+          </Box>
+        ))}
+      </motion.div>
+    )}
+  </AnimatePresence>
+</Box>
 
-        <AnimatePresence>
-          {isDropdownOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25 }}
-              style={{
-                position: "absolute",
-                top: "100%",
-                right: 0,
-                paddingTop: 12,
-                backgroundColor: "#080808",
-                boxShadow: "0 8px 25px rgba(0,0,0,0.5)",
-                borderRadius: "0 0 8px 8px",
-                overflow: "hidden",
-                zIndex: 999,
-                minWidth: 210,
-              }}
-            >
-              {dropdownItems.map((item) => (
-                <Box
-                  key={item.label}
-                  onClick={() => {
-                    if (item.onClick) {
-                      item.onClick();
-                    } else {
-                      navigate(item.to);
-                    }
-
-                    setIsDropdownOpen(false);
-                  }}
-                  sx={{
-                    padding: "10px 20px",
-                    color: "#FFF",
-                    fontSize: "0.95rem",
-                    cursor: "pointer",
-                    transition:
-                      "background-color 0.3s ease, color 0.3s ease",
-                    "&:hover": {
-                      backgroundColor: "#222",
-                      color: "#FFD700",
-                    },
-                  }}
-                >
-                  {item.label}
-                </Box>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </Box>
+      
     </Box>
 
     {/* לוגו כשרות - הכי ימינה במחשב */}

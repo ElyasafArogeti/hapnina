@@ -597,6 +597,7 @@ const navigate = useNavigate();
   >
     <OffersSection />
   </Box>
+
   <Container sx={{ pt: { xs: 2, md: 4 }, px: { xs: 2, md: 4 }, width: "100%", boxSizing: "border-box" }}>
      <Grid2 container spacing={3} alignItems="stretch">
     {/* כרטיס 2 - הזמנות תפריטים אונליין */}
@@ -811,7 +812,7 @@ const navigate = useNavigate();
   </Grid2>
 </Container>
 
-
+<br/>
 
 {/* שאלות נפוצות – עמוד הבית */}
 <Box

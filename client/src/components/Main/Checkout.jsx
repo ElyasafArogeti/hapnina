@@ -445,16 +445,16 @@ const minEventDate = (() => {
 
 
   return (
-    <Box
-      sx={{
-        direction: "rtl",
-        background: "#f6f3ec",
-        minHeight: "100vh",
-        pb: { xs: 12, md: 8 },
-      }}
-    >
+     <Box
+            sx={{
+              minHeight: "100vh",
+              width: "100%",
+              direction: "rtl",
+               background: "#f6f3ec",
+            }}
+          >
 
-      <NavbarHome />
+     <NavbarHome sx={{ padding: 0, margin: 0 }} />
       <br /><br /><br /><br />
       <TextMove />
 

@@ -6,6 +6,7 @@ import {
   Card,
   CardContent,
   CardMedia,
+  Container,
   Typography,
   IconButton,
   Drawer,
@@ -15,14 +16,12 @@ import {
   createTheme,
   ThemeProvider,
 } from "@mui/material";
-import Grid from "@mui/material/Grid2";
 import Footer from "./Footer";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import DeleteIcon from "@mui/icons-material/Delete";
 import NavbarHome from "./NavbarHome";
-import TextMove from "./textMove";
 import defaultDishImage from "../../assets/imgs/imgdifolt.png";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -33,10 +32,6 @@ import LightModeIcon from "@mui/icons-material/LightMode";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import CheckIcon from "@mui/icons-material/Check";
-import LinearProgress from "@mui/material/LinearProgress";
-
-// ---- ייבואים חדשים ----
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CloseIcon from "@mui/icons-material/Close";
 import DownloadIcon from "@mui/icons-material/Download";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
@@ -178,35 +173,37 @@ const categories = [
   {
     name: "סלטים",
     image:
-      "https://res.cloudinary.com/dhkegagjk/image/upload/v1752411743/IMG-20250713-WA0130_vys8t0.jpg",
+      "https://res.cloudinary.com/dhkegagjk/image/upload/v1795350539/%D7%9E%D7%96%D7%A0%D7%95%D7%9F_%D7%A1%D7%9C%D7%98%D7%99%D7%9D_%D7%99%D7%9D_%D7%AA%D7%99%D7%9B%D7%95%D7%A0%D7%99_%D7%A2%D7%A9%D7%99%D7%A8_r6ds54.png",
   },
   {
     name: "בשרים",
     image:
-      "https://res.cloudinary.com/dhkegagjk/image/upload/v1752411434/IMG-20250713-WA0135_i0cvwo.jpg",
+      "https://res.cloudinary.com/dhkegagjk/image/upload/v1795351155/%D7%9E%D7%96%D7%A0%D7%95%D7%9F_%D7%97%D7%92%D7%99%D7%92%D7%99_%D7%A9%D7%9C_%D7%91%D7%A9%D7%A8%D7%99%D7%9D_%D7%95%D7%AA%D7%95%D7%A1%D7%A4%D7%95%D7%AA_txhpuo.png",
   },
   {
     name: "עופות",
     image:
-      "https://res.cloudinary.com/dhkegagjk/image/upload/v1757940232/manager_images/main_courses/%D7%A2%D7%95%D7%A3%20%D7%91%D7%92%D7%A8%D7%99%D7%9C.jpg",
+      "https://res.cloudinary.com/dhkegagjk/image/upload/v1795463029/%D7%97%D7%92%D7%99%D7%92%D7%AA_%D7%A2%D7%95%D7%A3_%D7%A6%D7%9C%D7%95%D7%99_%D7%95%D7%9E%D7%A0%D7%95%D7%AA_%D7%9E%D7%A2%D7%95%D7%A8%D7%A8%D7%95%D7%AA_%D7%AA%D7%99%D7%90%D7%91%D7%95%D7%9F_ljragq.png",
   },
   {
     name: "דגים",
     image:
-      "https://res.cloudinary.com/dhkegagjk/image/upload/v1752411434/IMG-20250713-WA0146_csvwdl.jpg",
+      "https://res.cloudinary.com/dhkegagjk/image/upload/v1795463936/%D7%9E%D7%96%D7%A0%D7%95%D7%9F_%D7%A4%D7%99%D7%A8%D7%95%D7%AA_%D7%99%D7%9D_%D7%A2%D7%A9%D7%99%D7%A8_%D7%95%D7%9E%D7%A8%D7%94%D7%99%D7%91_nbjsev.png",
   },
   {
     name: "תוספות",
     image:
-      "https://res.cloudinary.com/dhkegagjk/image/upload/v1752411441/IMG-20250713-WA0107_w1m5cg.jpg",
+      "https://res.cloudinary.com/dhkegagjk/image/upload/v1795351158/%D7%9E%D7%96%D7%A0%D7%95%D7%9F_%D7%99%D7%9D_%D7%AA%D7%99%D7%9B%D7%95%D7%A0%D7%99_%D7%A2%D7%A9%D7%99%D7%A8_%D7%95%D7%97%D7%92%D7%99%D7%92%D7%99_kz5utj.png",
   },
 ];
 
-
+// תמונת הפתיחה של הדף (התמונה שתיצרו). אם ריק - מוצג רקע כהה בסגנון העמוד
+const INTRO_IMAGE = "https://res.cloudinary.com/dhkegagjk/image/upload/v1795461845/%D7%A2%D7%92%D7%9C%D7%AA_%D7%A7%D7%A0%D7%99%D7%95%D7%AA_%D7%91%D7%9E%D7%96%D7%A0%D7%95%D7%9F_%D7%A2%D7%A9%D7%99%D7%A8_%D7%95%D7%9E%D7%92%D7%95%D7%95%D7%9F_otr4nj.png";
 
 // ============================================================
 // MainCourse - חוויית הזמנה בשלבים (קטגוריה אחרי קטגוריה)
 // סדר השלבים נקבע לפי הסדר של המערך `categories` למעלה.
+// עיצוב השלבים זהה לעמוד GenericOrder: פתיח עם תמונה ← שלבים ← סיכום
 // ============================================================
 
 const MIN_ORDER = 1500;
@@ -214,10 +211,26 @@ const MIN_ORDER = 1500;
 const NAVBAR_HEIGHT = 50; // הנבר הקבוע (height: "90px" ב-NavbarHome)
 
 // תשלומים: כרגע עד 5 תשלומים בכל סכום (לשינוי בעתיד - רק כאן)
-const MAX_INSTALLMENTS = 5;
+const MAX_INSTALLMENTS = 4;
 
 // מספר הלקוחות להצגה בסל  <-- עדכן למספר האמיתי שלכם
 const CUSTOMERS_COUNT = 500;
+
+// ---- עיצוב (אותה פלטה כמו GenericOrder) ----
+const C = {
+  night: "#2e2a10",
+  nightSoft: "#1A2A45",
+  pearl: "#F7F8FA",
+  gold: "#B8975A",
+  goldLight: "#E3CFA3",
+  wine: "#6B1E2E",
+  ink: "#1B2433",
+  mute: "#6C7587",
+  line: "#E3E6EC",
+};
+const GOLD = C.gold, GOLD_DARK = "#8c6a25";
+const SERIF = `"Frank Ruhl Libre", "David Libre", Georgia, serif`;
+const SANS = `"Heebo", "Assistant", Arial, sans-serif`;
 
 // ניפוי לפי קטגוריה למטבח - מחוץ לקומפוננטה כדי שלא ייווצר מחדש בכל רינדור
 const SALAD_ITEMS = [
@@ -248,6 +261,7 @@ const MAIN_COURSE_ITEMS = [
   "שיפודי עוף", "שיפודי קבב", "קבבונים", "שניצלונים", "מוקפץ סיני", "בשר לחמין",
   "שווארמה מוקפצת", "קציצות בשר", "קציצות עוף", "בשר ראש",
 ];
+
 
 const getKitchenCategory = (item) => {
   const name = (item.name || "").trim();
@@ -289,10 +303,68 @@ const getKitchenCategory = (item) => {
   return "uncategorized";
 };
 
+// ============================================================
+// רכיבי תצוגה (בסגנון GenericOrder)
+// ============================================================
+
+// תמונת רקע עליונה עם כותרת
+function Hero({ image, title, subtitle, tall = false }) {
+  return (
+    <Box sx={{ position: "relative", width: "100%", height: { xs: tall ? 420 : 250, md: tall ? 560 : 340 }, background: image ? `url(${image}) center/cover no-repeat` : `linear-gradient(160deg, ${C.night}, ${C.nightSoft} 60%, #2a2140)`, display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden" }}>
+      <Box sx={{ position: "absolute", inset: 0, background: `linear-gradient(to top, ${C.night} 0%, rgba(16,27,46,0.55) 38%, rgba(16,27,46,0.05) 100%)` }} />
+      <Box sx={{ position: "relative", textAlign: "center", px: 2, pb: { xs: 3, md: 5 }, maxWidth: 820 }}>
+        <Typography sx={{ fontFamily: SERIF,whiteSpace: "nowrap", fontWeight: 700, color: "#fff", fontSize: { xs: 33, sm: 42, md: tall ? 84 : 46 }, lineHeight: 1.15, textShadow: "0 2px 18px rgba(0,0,0,0.45)" }}>{title}</Typography>
+        {subtitle && <Typography sx={{ mt: 1, fontFamily: SANS, color: C.goldLight, fontSize: { xs: 15, md: 20 }, lineHeight: 1.7 }}>{subtitle}</Typography>}
+      </Box>
+    </Box>
+  );
+}
+
+// סרגל המסלול: כל השלבים, אפשר לקפוץ לכל שלב בכל רגע. ✓ = נבחרו מוצרים בשלב
+function JourneyBar({ steps, step, isDone, onJump, onHome, darkMode, onToggleDark }) {
+  const iconSx = { width: 28, height: 28, color: C.goldLight, bgcolor: "rgba(255,255,255,0.08)", border: `1px solid ${C.nightSoft}`, "&:hover": { bgcolor: "rgba(255,255,255,0.16)" } };
+  return (
+    <Box sx={{ position: "sticky", top: NAVBAR_HEIGHT, zIndex: 50, bgcolor: C.night, borderBottom: `1px solid ${C.nightSoft}`, px: { xs: 1, sm: 2 }, pt: 1, pb: 1 }}>
+      <Box sx={{ display: "flex", maxWidth: 760, mx: "auto", gap: { xs: 0.6, sm: 1.2 } }}>
+        {steps.map((s, i) => {
+          const active = i === step;
+          const done = isDone(s);
+          return (
+            <Box key={s.name} role="button" tabIndex={0} aria-current={active ? "step" : undefined} aria-label={`מעבר לשלב ${s.name}`}
+              onClick={() => onJump(i)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onJump(i); } }}
+              sx={{ flex: 1, minWidth: 0, textAlign: "center", cursor: "pointer" }}>
+              <Box sx={{ height: 4, borderRadius: 99, bgcolor: active ? C.gold : done ? C.goldLight : "#33435f", transition: "background-color .3s" }} />
+              <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 0.4, mt: 0.7 }}>
+                {done && <CheckIcon sx={{ fontSize: 12, color: C.goldLight }} />}
+                <Typography sx={{ fontFamily: SANS, fontSize: { xs: 10.5, sm: 13 }, fontWeight: active ? 800 : 500, lineHeight: 1.25, color: active ? "#fff" : done ? C.goldLight : "#8f9bb3" }}>{s.name}</Typography>
+              </Box>
+            </Box>
+          );
+        })}
+      </Box>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, mt: 0.8, maxWidth: 760, mx: "auto" }}>
+        <Typography sx={{ fontFamily: SANS, fontSize: { xs: 12, sm: 13 }, color: C.goldLight, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          בונים את התפריט שלך ביחד · שלב {step + 1} מתוך {steps.length}: {steps[step]?.name}
+        </Typography>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, flexShrink: 0 }}>
+          <IconButton aria-label="חזרה לעמוד הראשי" onClick={onHome} sx={iconSx}><HomeIcon sx={{ fontSize: 16 }} /></IconButton>
+          <IconButton aria-label="שינוי מצב תצוגה" onClick={onToggleDark} sx={iconSx}>
+            {darkMode ? <LightModeIcon sx={{ fontSize: 16 }} /> : <DarkModeIcon sx={{ fontSize: 16 }} />}
+          </IconButton>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+
+
+
 export default function MainCourse() {
   const navigate = useNavigate();
 
   // ---------- מצב ----------
+  const [started, setStarted] = useState(false); // false = מסך הפתיחה, true = השלבים
   const [stepIndex, setStepIndex] = useState(0); // השלב הנוכחי = אינדקס בתוך categories
   const [cart, setCart] = useState(() => {
     try {
@@ -306,53 +378,20 @@ export default function MainCourse() {
   const [openCart, setOpenCart] = useState(false);
   const [animateImage, setAnimateImage] = useState(null);
   const [darkMode, setDarkMode] = useState(false);
-  const [stepsDialogOpen, setStepsDialogOpen] = useState(false); // מודול כל השלבים (טלפון)
-  const [zoomImage, setZoomImage] = useState(null); // זום על תמונה מהסל: { src, name }
-
-  // ---- נעיצת סרגל השלבים מתחת לנבר ----
-  const stepsBarRef = useRef(null);
-  const [stickyTop, setStickyTop] = useState(0); // גובה הנבר הקבוע (אם יש)
-  const [stepsBarHeight, setStepsBarHeight] = useState(0);
-
-  const introSectionRef = useRef(null); // תחילת העמוד של השלב (כולל "עכשיו הולכים על...")
-  const activeStepRef = useRef(null);
-  const firstRender = useRef(true);
+  const [zoomImage, setZoomImage] = useState(null); // זום על תמונה: { src, name }
 
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
-  // מדידה אוטומטית: אם הנבר קבוע/דביק בראש המסך, סרגל השלבים נעוץ ממש מתחתיו
+  // פונטים (אותם פונטים כמו בעמוד ההזמנה בחבילות)
   useEffect(() => {
-    const measure = () => {
-      let top = 0;
-      document.querySelectorAll("header, nav, .MuiAppBar-root").forEach((el) => {
-        if (stepsBarRef.current && stepsBarRef.current.contains(el)) return;
-        const pos = window.getComputedStyle(el).position;
-        if (pos === "fixed" || pos === "sticky") {
-          const r = el.getBoundingClientRect();
-          if (r.top <= 1 && r.height > 0) top = Math.max(top, r.bottom);
-        }
-      });
-      setStickyTop(Math.round(top));
-      if (stepsBarRef.current) setStepsBarHeight(stepsBarRef.current.offsetHeight);
-    };
-
-    measure();
-    const t = setTimeout(measure, 400);
-    window.addEventListener("resize", measure);
-
-    let ro;
-    if (typeof ResizeObserver !== "undefined" && stepsBarRef.current) {
-      ro = new ResizeObserver(measure);
-      ro.observe(stepsBarRef.current);
-    }
-
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener("resize", measure);
-      if (ro) ro.disconnect();
-    };
+    if (document.getElementById("sabbath-fonts")) return;
+    const link = document.createElement("link");
+    link.id = "sabbath-fonts";
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700&display=swap";
+    document.head.appendChild(link);
   }, []);
 
   // ---------- שלבים ----------
@@ -370,15 +409,10 @@ export default function MainCourse() {
     setStepIndex(index);
   };
 
-  // בכל מעבר שלב: גלילה לתחילת הפתיח של השלב (כולל הכותרת "עכשיו הולכים על...")
-useEffect(() => {
-  if (firstRender.current) {
-    firstRender.current = false;
-    return;
-  }
-  // בכל מעבר שלב: חזרה לראש העמוד, כך שרואים את כל המלל "עכשיו הולכים על..."
-  window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-}, [stepIndex]);
+  // בכל מעבר שלב / התחלה: חזרה לראש העמוד
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  }, [stepIndex, started]);
 
   // ---------- כמויות ----------
   const increase = (id) =>
@@ -407,7 +441,7 @@ useEffect(() => {
     e?.stopPropagation();
 
     // אנימציית תמונה אל הסל
-    const productCard = e?.currentTarget?.closest(".MuiCard-root");
+    const productCard = e?.currentTarget?.closest("[data-dish-card]");
     const productImage = productCard?.querySelector("img");
     const cartButton = document.getElementById("main-course-cart");
 
@@ -505,24 +539,96 @@ useEffect(() => {
     }
   };
 
-  // ---------- סגנונות משותפים ----------
-  const topIconButtonSx = {
-    width: 30,
-    height: 30,
-    minWidth: 30,
-    color: "#D9BD86",
-    bgcolor: "#29251E",
-    border: "1px solid #51432D",
-    borderRadius: "8px",
-    flexShrink: 0,
+  // ---------- משתני עיצוב ----------
+  const pageBg = darkMode ? "#121212" : C.pearl;
+  const accentText = darkMode ? "#e8c99b" : "#6d4228";
+  const mutedText = darkMode ? "#d0d0d0" : "#62564d";
+  const navBtnSx = { height: 54, borderRadius: 99, fontFamily: SANS, fontWeight: 700, fontSize: 16 };
+
+  // ---------- בלוק סטטוס הסל (מינימום הזמנה, התקדמות, תשלומים, כפתור הסל) ----------
+  const cartStatus = (
+    <>
+      <Typography
+        sx={{ fontSize: { xs: 14, md: 16 }, color: darkMode ? "#ff7777" : "#940b11", fontWeight: 600, mt: 1 }}
+      >
+        מינימום הזמנה {MIN_ORDER.toLocaleString("he-IL")} ש"ח
+      </Typography>
+
+      {/* התקדמות לעבר המינימום */}
+      {totalPrice > 0 && (
+        <Typography
+          sx={{
+            fontSize: { xs: 13, md: 15 },
+            mt: 0.5,
+            fontWeight: 600,
+            color: reachedMinimum
+              ? darkMode ? "#8fd19e" : "#2e7d32"
+              : mutedText,
+          }}
+        >
+          {reachedMinimum
+            ? `הגעתם למינימום ההזמנה · סה״כ בסל ₪${totalPrice.toFixed(2)}`
+            : `בסל כבר ₪${totalPrice.toFixed(2)} · חסרים עוד ₪${missingForMinimum.toFixed(2)} למינימום`}
+        </Typography>
+      )}
+
+      {/* תשלומים: מוצג רק אחרי שהגיעו למינימום ההזמנה */}
+      {totalPrice > 0 && reachedMinimum && (
+        <Typography sx={{ fontSize: { xs: 13, md: 15 }, mt: 0.3, fontWeight: 600, color: mutedText }}>
+          או עד {MAX_INSTALLMENTS} תשלומים של ₪{perPayment.toFixed(2)}
+        </Typography>
+      )}
+
+      <Box sx={{ mt: 3, display: "flex", justifyContent: "center", width: "100%" }}>
+        <Box
+          component="button"
+          onClick={() => setOpenCart(true)}
+          sx={{
+            width: { xs: "100%", sm: 280 },
+            maxWidth: 320,
+            minHeight: 56,
+            px: 3,
+            py: 1.5,
+            border: `2px solid ${darkMode ? "#d6b77c" : "#6d4228"}`,
+            borderRadius: 2,
+            backgroundColor: darkMode ? "#292929" : "#fffaf5",
+            color: accentText,
+            fontSize: 18,
+            fontWeight: 800,
+            fontFamily: "inherit",
+            cursor: "pointer",
+            transition: "all 0.3s ease",
+            boxShadow: darkMode ? "0 3px 10px rgba(0,0,0,0.2)" : "0 3px 10px rgba(100,65,30,0.08)",
+            "&:hover": {
+              backgroundColor: darkMode ? "#d6b77c" : "#6d4228",
+              color: darkMode ? "#171717" : "#ffffff",
+              boxShadow: darkMode ? "0 5px 15px rgba(0,0,0,0.3)" : "0 5px 15px rgba(100,65,30,0.2)",
+            },
+          }}
+        >
+          סל הקניות שלך
+        </Box>
+      </Box>
+    </>
+  );
+
+  // ---------- מקבץ כפתורי הניווט (חזרה / המשך-דלג / סיום) ----------
+  const nextBtnSx = {
+    background:
+      currentCategoryCount > 0
+        ? "linear-gradient(135deg, #294737, #1D3529)"
+        : "linear-gradient(135deg, #8a7a5c, #6f6148)",
     "&:hover": {
-      bgcolor: "#3A3021",
-      color: "#F5DDAA",
-      borderColor: "#C9A96E",
+      background:
+        currentCategoryCount > 0
+          ? "linear-gradient(135deg, #355C45, #294737)"
+          : "linear-gradient(135deg, #9a8a6c, #7f7158)",
     },
   };
-
-  const progressPercent = ((stepIndex + 1) / totalSteps) * 100;
+  const finishBtnSx = {
+    background: "linear-gradient(135deg, #294737, #1D3529)",
+    "&:hover": { background: "linear-gradient(135deg, #355C45, #294737)" },
+  };
 
   return (
     <ThemeProvider theme={theme}>
@@ -531,571 +637,378 @@ useEffect(() => {
           minHeight: "100vh",
           width: "100%",
           direction: "rtl",
-          bgcolor: "background.default",
+          bgcolor: pageBg,
           color: "text.primary",
+          fontFamily: SANS,
+          transition: "background-color 0.3s",
         }}
       >
         <NavbarHome sx={{ padding: 0, margin: 0 }} />
-        <br /> <br /> <br /> <br />
+        <br /> <br />  <br />   <br />
+       
+        {/* ============================================================ */}
+        {/* מסך הפתיחה: תמונה, ברכה, מלל פתיחה, כפתור התחל */}
+        {/* ============================================================ */}
+        {!started && (
+          <>
+            <Hero tall image={INTRO_IMAGE} title="סל קניות בהרכבה אישית"  />
 
-        <TextMove />
-
-       {/* ===== סרגל התקדמות עליון: איפה אני ולאן התקדמתי (נעוץ מתחת לנבר) ===== */}
-        <Box
-          ref={stepsBarRef}
-          dir="rtl"
-          sx={{
-            width: "100%",
-            position: "sticky",
-            top: `${NAVBAR_HEIGHT}px`, 
-            zIndex: 50,
-            bgcolor: "#171614",
-            borderBottom: "1px solid #51432D",
-            boxSizing: "border-box",
-          }}
-        >
-          {/* שורה עליונה: כותרת שלב + בית + מצב תצוגה */}
-          <Box
-           dir="rtl"
-            sx={{
-               display: "flex", justifyContent: "space-between", alignItems: "center",
-              px: { xs: 1.5, sm: 2, md: 4 }, py: 1, gap: 1,
-                bgcolor: "#171614", borderBottom: "1px solid #51432D",
-                  }}
-                 >
-            <Typography
-              sx={{
-                fontSize: { xs: 12, sm: 13 },
-                fontWeight: 700,
-                color: "#F5DDAA",
-                minWidth: 0,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              בונים את התפריט שלך ביחד
-              <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
-                {" "}· שלב {stepIndex + 1} מתוך {totalSteps}: {selectedCategory}
-              </Box>
-            </Typography>
-
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <IconButton
-                aria-label="חזרה לעמוד הראשי"
-                onClick={() => navigate("/")}
-                sx={topIconButtonSx}
+          
+            <Container dir="rtl" maxWidth="md"  sx={{ mt: { xs: 3, md: 5 }, mb: 6, pb: { xs: 8, md: 6 }, textAlign: "center" }}>
+              <Typography 
+                sx={{
+                  maxWidth: 720,
+                  mx: "auto",
+                  fontFamily: SANS,
+                  lineHeight: { xs: 1.9, md: 2 },
+                  fontSize: { xs: "0.98rem", sm: "1.05rem", md: "1.15rem" },
+                  color: darkMode ? "#d0d0d0" : C.ink,
+                }}
               >
-                <HomeIcon sx={{ fontSize: 17 }} />
-              </IconButton>
-
-              <IconButton
-                aria-label="שינוי מצב תצוגה"
-                onClick={() => setDarkMode((prev) => !prev)}
-                sx={topIconButtonSx}
-              >
-                {darkMode ? (
-                  <LightModeIcon sx={{ fontSize: 17 }} />
-                ) : (
-                  <DarkModeIcon sx={{ fontSize: 17 }} />
-                )}
-              </IconButton>
-            </Box>
-          </Box>
-
-          {/* ---- טלפון: כפתור אחד שפותח מודול עם כל השלבים ---- */}
-          <Box sx={{ display: { xs: "block", sm: "none" }, px: 1.5, py: 0.8 }}>
-            <Box
-              component="button"
-              type="button"
-              onClick={() => setStepsDialogOpen(true)}
-              aria-label="הצגת כל שלבי ההזמנה"
-              sx={{
-                width: "100%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 1,
-                px: 1.5,
-                py: 1,
-                bgcolor: "#29251E",
-                border: "1px solid #51432D",
-                borderRadius: "10px",
-                color: "#F5DDAA",
-                fontFamily: "inherit",
-                cursor: "pointer",
-                "&:active": { bgcolor: "#3A3021" },
-              }}
-            >
-              <Typography sx={{ fontSize: 14, fontWeight: 800, color: "inherit" }}>
-                שלב {stepIndex + 1} מתוך {totalSteps}: {selectedCategory}
+                {"ברוכים הבאים להזמנת האוכל המוכן שלנו. נבנה את התפריט שלכם יחד, שלב אחר שלב: מתחילים ב" +
+                  categories[0].name +
+                  ", ובסוף עוברים לסיכום. בחרו לפי קילוגרמים או יחידות, בהתאם לאופן שבו כל מנה מוצגת."}
               </Typography>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.3, color: "#D9BD86" }}>
-                <Typography sx={{ fontSize: 12, fontWeight: 600, color: "inherit" }}>
-                  כל השלבים
-                </Typography>
-                <KeyboardArrowDownIcon sx={{ fontSize: 20 }} />
+
+              {cartStatus}
+
+              <Box sx={{ mt: 4 }}>
+                <Button
+                  onClick={() => setStarted(true)}
+                  endIcon={<ArrowBackIcon />}
+                  sx={{ height: 58, px: 6, borderRadius: 99, fontFamily: SANS, fontWeight: 700, fontSize: 18, color: C.night, bgcolor: C.gold, "&:hover": { bgcolor: C.goldLight } }}
+                >
+                  בואו נתחיל
+                </Button>
               </Box>
-            </Box>
-          </Box>
+            </Container>
+          </>
+        )}
 
-          {/* ---- טאבלט ומחשב: שלבים עם שמות - אפשר ללחוץ על כל שלב בכל רגע ---- */}
-          <Box
-            sx={{
-              display: { xs: "none", sm: "flex" },
-              alignItems: "center",
-              gap: 1,
-              overflowX: "auto",
-              px: { sm: 2, md: 4 },
-              py: 0.8,
-              scrollbarWidth: "none",
-              "&::-webkit-scrollbar": { display: "none" },
-              justifyContent: { xs: "flex-start", md: "center" },
-            }}
-          >
-            {categories.map((cat, index) => {
-              const active = index === stepIndex;
-              const completed = index < stepIndex;
+        {/* ============================================================ */}
+        {/* השלבים: סרגל מסלול + תמונת שלב + בחירת מנות */}
+        {/* ============================================================ */}
+       {started && (
+          <>
+            <JourneyBar
+              steps={categories}
+              step={stepIndex}
+              isDone={(s) => countInCategory(s.name) > 0}
+              onJump={goToStep}
+              onHome={() => navigate("/")}
+              darkMode={darkMode}
+              onToggleDark={() => setDarkMode((prev) => !prev)}
+            />
 
-              return (
-                <React.Fragment key={cat.name}>
-                  <Box
-                    ref={active ? activeStepRef : null}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`מעבר לשלב ${cat.name}`}
-                    onClick={() => goToStep(index)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        goToStep(index);
-                      }
-                    }}
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 0.6,
-                      flexShrink: 0,
-                      cursor: "pointer",
-                      "&:hover .step-label": { color: "#fff" },
-                    }}
+            <Hero
+              image={currentCategory?.image}
+              title={selectedCategory}
+              subtitle={`עכשיו הולכים על ${selectedCategory}`}
+            />
+
+            <Container dir="rtl" maxWidth="lg" sx={{ mt: 1, mb: 6, pb: { xs: 10, md: 8 }, px: { xs: 1.5, sm: 3 } }}>
+              {/* ===== פתיח השלב: מלל, מינימום הזמנה, סל ===== */}
+              <Box sx={{ textAlign: "center", mt: 3 }}>
+                <Typography
+                  sx={{ fontSize: { xs: 14, md: 17 }, color: mutedText, lineHeight: 1.9, maxWidth: 700, mx: "auto" }}
+                >
+                  בחרו את המנות שאתם אוהבים, אפשר לחזור לשלב הקודם או לדלג קדימה בכל רגע.
+                </Typography>
+
+                {cartStatus}
+              </Box>
+
+              {/* ===== כותרת השלב הנוכחי ===== */}
+              <Box sx={{ textAlign: "center", mt: 4, mb: 2 }}>
+                <Typography
+                  variant="h5"
+                  fontWeight="bold"
+                  sx={{ fontFamily: SERIF, color: darkMode ? "#e8c99b" : C.night, transition: "color 0.3s" }}
+                >
+                  {selectedCategory}
+                </Typography>
+
+                <Typography
+                  variant="body2"
+                  sx={{ color: darkMode ? "#bdbdbd" : "gray", transition: "color 0.3s" }}
+                >
+                  {currentCategoryCount > 0
+                    ? `בחרתם ${currentCategoryCount} מוצרים מהקטגוריה הזו`
+                    : "בחרו את המנות שמתאימות לכם, או דלגו לשלב הבא"}
+                </Typography>
+              </Box>
+
+              {/* ===== כפתורי ניווט קטנים (למעלה, לפני המוצרים): חזרה / דלג / המשך ===== */}
+              <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
+                {!isFirstStep ? (
+                  <Button
+                    size="small"
+                    onClick={() => goToStep(stepIndex - 1)}
+                    startIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />}
+                    sx={{ height: 38, px: 1.8, borderRadius: 99, fontFamily: SANS, fontWeight: 700, fontSize: 13, color: accentText, border: `1.5px solid ${darkMode ? "#d6b77c" : C.night}`, "&:hover": { bgcolor: darkMode ? "rgba(214,183,124,0.12)" : `${C.night}0F` } }}
                   >
-                    <Box
-                      sx={{
-                        width: 20,
-                        height: 20,
-                        borderRadius: "50%",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: 10,
-                        fontWeight: 800,
-                        bgcolor: active ? "#C9A96E" : completed ? "#3A3021" : "transparent",
-                        color: active ? "#171614" : completed ? "#D9BD86" : "#8D8980",
-                        border: active
-                          ? "1px solid #E4CC9D"
-                          : completed
-                          ? "1px solid #9C7B47"
-                          : "1px solid #514735",
-                        boxSizing: "border-box",
-                        transition: "all 0.2s ease",
-                      }}
-                    >
-                      {completed ? <CheckIcon sx={{ fontSize: 12 }} /> : index + 1}
-                    </Box>
+                    חזרה ל{prevCategory?.name}
+                  </Button>
+                ) : (
+                  <Box />
+                )}
 
-                    <Typography
-                      className="step-label"
-                      sx={{
-                        fontSize: 11,
-                        fontWeight: active ? 800 : 500,
-                        color: active ? "#fff" : "#b8b8b8",
-                        whiteSpace: "nowrap",
-                        transition: "color 0.2s ease",
-                      }}
-                    >
-                      {cat.name}
-                    </Typography>
-                  </Box>
+                {!isLastStep ? (
+                  <Button
+                    size="small"
+                    onClick={() => goToStep(stepIndex + 1)}
+                    endIcon={<ArrowBackIcon sx={{ fontSize: 16 }} />}
+                    sx={{ height: 38, px: 1.8, borderRadius: 99, fontFamily: SANS, fontWeight: 700, fontSize: 13, color: "#FFFFFF", boxShadow: "0 4px 8px rgba(41,71,55,0.16)", ...nextBtnSx }}
+                  >
+                    {currentCategoryCount > 0 ? `המשך ל${nextCategory?.name}` : `דלג ל${nextCategory?.name}`}
+                  </Button>
+                ) : (
+                  <Button
+                    size="small"
+                    onClick={handleFinish}
+                    endIcon={<ArrowBackIcon sx={{ fontSize: 16 }} />}
+                    sx={{ height: 38, px: 1.8, borderRadius: 99, fontFamily: SANS, fontWeight: 700, fontSize: 13, color: "#FFFFFF", boxShadow: "0 4px 8px rgba(41,71,55,0.16)", ...finishBtnSx }}
+                  >
+                    {reachedMinimum && cart.length > 0 ? "סיימנו, מעבר לסיכום " : "לצפייה בסל ההזמנה"}
+                  </Button>
+                )}
+              </Box>
 
-                  {index < totalSteps - 1 && (
-                    <Box
-                      sx={{
-                        width: 18,
-                        height: "1px",
-                        bgcolor: completed ? "#9C7B47" : "#414141",
-                        flexShrink: 0,
-                      }}
-                    />
-                  )}
-                </React.Fragment>
-              );
-            })}
-          </Box>
+              {/* ===== כרטיסי מוצרים: שניים בשורה גם בטלפון ===== */}
+              <Box sx={{ py: 3 }}>
+                {filteredDishes.length === 0 && (
+                  <Typography textAlign="center" color="text.secondary" sx={{ py: 6 }}>
+                    אין כרגע מוצרים בקטגוריה הזו. אפשר להמשיך לשלב הבא.
+                  </Typography>
+                )}
 
-          {/* פס התקדמות */}
-          <LinearProgress
-            variant="determinate"
-            value={progressPercent}
-            sx={{
-              height: 3,
-              bgcolor: "#2a2620",
-              "& .MuiLinearProgress-bar": { bgcolor: "#C9A96E" },
-              // במצב RTL הפס ימלא מימין לשמאל
-              transform: "scaleX(-1)",
-            }}
-          />
-        </Box>
-
-        {/* ===== מודול כל השלבים (טלפון) ===== */}
-        <Dialog
-          open={stepsDialogOpen}
-          onClose={() => setStepsDialogOpen(false)}
-          fullWidth
-          maxWidth="xs"
-          PaperProps={{
-            dir: "rtl",
-            sx: { borderRadius: 3, m: 2, width: "calc(100% - 32px)" },
-          }}
-        >
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              px: 2.5,
-              pt: 2,
-              pb: 1,
-            }}
-          >
-            <Typography sx={{ fontSize: 18, fontWeight: 800 }}>
-              השלבים בהזמנה
-            </Typography>
-            <IconButton aria-label="סגירה" onClick={() => setStepsDialogOpen(false)}>
-              <CloseIcon />
-            </IconButton>
-          </Box>
-
-          <Box sx={{ px: 2, pb: 2 }}>
-            {categories.map((cat, index) => {
-              const active = index === stepIndex;
-              const completed = index < stepIndex;
-              const chosen = countInCategory(cat.name);
-
-              return (
                 <Box
-                  key={cat.name}
-                  onClick={() => {
-                    goToStep(index);
-                    setStepsDialogOpen(false);
-                  }}
                   sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 1.5,
-                    p: 1.3,
-                    mb: 0.8,
-                    borderRadius: 2,
-                    cursor: "pointer",
-                    border: "1px solid",
-                    borderColor: active ? "#C9A96E" : darkMode ? "#3a3a3a" : "#eadbc8",
-                    bgcolor: active
-                      ? darkMode ? "rgba(201,169,110,0.15)" : "#fffaf5"
-                      : "transparent",
+                    display: "grid",
+                    gap: { xs: 1.2, sm: 2.2 },
+                    gridTemplateColumns: { xs: "repeat(2, 1fr)", sm: "repeat(3, 1fr)", md: "repeat(4, 1fr)" },
+                    alignItems: "stretch",
                   }}
                 >
-                  <Box
-                    sx={{
-                      width: 26,
-                      height: 26,
-                      borderRadius: "50%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: 12,
-                      fontWeight: 800,
-                      flexShrink: 0,
-                      bgcolor: active ? "#C9A96E" : completed ? "#294737" : "transparent",
-                      color: active ? "#171614" : completed ? "#fff" : "#8D8980",
-                      border: active || completed ? "none" : "1px solid #b5ad9d",
-                    }}
-                  >
-                    {completed ? <CheckIcon sx={{ fontSize: 16 }} /> : index + 1}
-                  </Box>
+                  {filteredDishes.map((dish) => {
+                    const hasImage = Boolean(dish.image?.trim());
+                    const priceLabel =
+                      dish.price == null ? "בתיאום" : `₪ ${calculateCustomerPrice(dish.price).toFixed(2)}`;
+                    const priceBadge =
+                      dish.price == null ? "מחיר בתיאום" : `₪ ${calculateCustomerPrice(dish.price).toFixed(2)}`;
 
-                  <Typography sx={{ flex: 1, fontSize: 16, fontWeight: active ? 800 : 600 }}>
-                    {cat.name}
-                  </Typography>
+                    return (
+                      <Card
+                        key={dish.id}
+                        data-dish-card
+                        sx={{
+                          minWidth: 0,
+                          height: "100%",
+                          borderRadius: "14px",
+                          overflow: "hidden",
+                          bgcolor: "#FFFFFF",
+                          color: "#222",
+                          border: `2px solid ${C.line}`,
+                          boxShadow: "none",
+                          display: "flex",
+                          flexDirection: "column",
+                          transition: "border-color .2s, box-shadow .2s",
+                          "&:hover": { borderColor: GOLD, boxShadow: `0 0 0 3px ${C.goldLight}66` },
+                        }}
+                      >
+                        {/* תמונת המוצר */}
+                        <Box sx={{ position: "relative", overflow: "hidden", bgcolor: "#FFFFFF" }}>
+                          <CardMedia
+                            component="img"
+                            image={dish.image?.trim() || defaultDishImage}
+                            alt={hasImage ? dish.name : "טרם צולמה תמונה למנה"}
+                            loading="lazy"
+                            onError={(e) => {
+                              if (e.currentTarget.src !== defaultDishImage) {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = defaultDishImage;
+                              }
+                            }}
+                            sx={{
+                              display: "block",
+                              height: { xs: 112, sm: 160, md: 180 },
+                              width: "100%",
+                              objectFit: hasImage ? "cover" : "contain",
+                              p: hasImage ? 0 : 2,
+                              boxSizing: "border-box",
+                              bgcolor: "#FFFFFF",
+                            }}
+                          />
 
-                  {active && (
-                    <Typography sx={{ fontSize: 12, fontWeight: 700, color: "#9B7940" }}>
-                      אתם כאן
-                    </Typography>
+                          {/* אייקון זום קטן: הגדלת התמונה */}
+                          {hasImage && (
+                            <IconButton
+                              aria-label="הגדלת התמונה"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setZoomImage({ src: dish.image.trim(), name: dish.name });
+                              }}
+                              sx={{ position: "absolute", bottom: 6, left: 6, width: 30, height: 30, bgcolor: "rgba(0,0,0,0.62)", color: "#fff", "&:hover": { bgcolor: "rgba(0,0,0,0.85)" } }}
+                            >
+                              <ZoomInIcon sx={{ fontSize: 18 }} />
+                            </IconButton>
+                          )}
+
+                          {/* תג מחיר על התמונה */}
+                          <Box
+                            sx={{
+                              position: "absolute",
+                              top: 8,
+                              right: 8,
+                              px: { xs: 1, sm: 1.4 },
+                              py: { xs: 0.4, sm: 0.6 },
+                              borderRadius: "10px",
+                              bgcolor: "rgba(255,255,255,0.94)",
+                              border: "1px solid rgba(198,177,132,0.65)",
+                              color: "#294737",
+                              fontWeight: 700,
+                              fontSize: { xs: "0.72rem", sm: "0.82rem" },
+                              boxShadow: "0 3px 12px rgba(0,0,0,0.08)",
+                            }}
+                          >
+                            {priceBadge}
+                          </Box>
+                        </Box>
+
+                        {/* פרטי המוצר */}
+                        <CardContent
+                          sx={{
+                            flexGrow: 1,
+                            display: "flex",
+                            flexDirection: "column",
+                            p: { xs: 1, sm: 1.8 },
+                            "&:last-child": { pb: { xs: 1, sm: 1.8 } },
+                          }}
+                        >
+                          <Box sx={{ textAlign: "center", mb: 1 }}>
+                            <Typography
+                              sx={{
+                                fontFamily: SANS,
+                                fontSize: { xs: 13.5, sm: 17 },
+                                fontWeight: 800,
+                                color: "#263F33",
+                                lineHeight: 1.35,
+                                overflowWrap: "anywhere",
+                              }}
+                            >
+                              {dish.name}
+                            </Typography>
+
+                            <Typography
+                              sx={{ mt: 0.4, fontSize: { xs: 14, sm: 17 }, fontWeight: 800, color: "#9B7940", whiteSpace: "nowrap" }}
+                            >
+                              {priceLabel}
+                            </Typography>
+                            <Typography sx={{ fontSize: { xs: 12, sm: 14 }, color: "#888477", lineHeight: 1.3 }}>
+                              מחיר {dish.unit}
+                            </Typography>
+                          </Box>
+
+                          <Divider sx={{ mb: 1.2, borderColor: "#EAE3D7" }} />
+
+                          {/* בחירת כמות */}
+                          <Box display="flex" justifyContent="center" alignItems="center" gap={{ xs: 1, sm: 2 }} mb={1.5}>
+                            <IconButton
+                              onClick={() => decrease(dish.id)}
+                              aria-label="הפחתת כמות"
+                              sx={{ width: { xs: 30, sm: 36 }, height: { xs: 30, sm: 36 }, bgcolor: "#F5F1E8", color: "#294737", border: "1px solid #E5DDCE", "&:hover": { bgcolor: "#EAE2D3" } }}
+                            >
+                              <RemoveIcon fontSize="small" />
+                            </IconButton>
+
+                            <Typography sx={{ fontSize: { xs: 18, sm: 21 }, fontWeight: 800, color: "#263F33", width: { xs: 28, sm: 36 }, textAlign: "center" }}>
+                              {quantities[dish.id] || 1}
+                            </Typography>
+
+                            <IconButton
+                              onClick={() => increase(dish.id)}
+                              aria-label="הגדלת כמות"
+                              sx={{ width: { xs: 30, sm: 36 }, height: { xs: 30, sm: 36 }, bgcolor: "#E7EEE7", color: "#294737", border: "1px solid #D5E1D5", "&:hover": { bgcolor: "#D6E4D6" } }}
+                            >
+                              <AddIcon fontSize="small" />
+                            </IconButton>
+                          </Box>
+
+                          <Box sx={{ flexGrow: 1 }} />
+
+                          {/* הוספה לסל */}
+                          <Button
+                            fullWidth
+                            onClick={(e) => addToCart(dish, e)}
+                            startIcon={<ShoppingBagOutlinedIcon sx={{ ml: 0.5, fontSize: { xs: 17, sm: 22 } }} />}
+                            sx={{
+                              mt: "auto",
+                              height: { xs: 42, sm: 49 },
+                              borderRadius: "13px",
+                              fontWeight: 800,
+                              fontSize: { xs: 13.5, sm: 15 },
+                              color: "#FFFFFF",
+                              background: "linear-gradient(135deg, #294737, #1D3529)",
+                              boxShadow: "0 8px 12px rgba(41,71,55,0.16)",
+                              transition: "all 0.25s ease",
+                              "&:hover": {
+                                background: "linear-gradient(135deg, #355C45, #294737)",
+                                boxShadow: "0 7px 17px rgba(41,71,55,0.25)",
+                              },
+                            }}
+                          >
+                            הוסף לסל
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </Box>
+              </Box>
+
+              {/* ===== ניווט בין שלבים: חזרה / דלג / המשך ===== */}
+              <Box sx={{ mt: 2 }}>
+                <Box sx={{ display: "flex", flexDirection: { xs: "column-reverse", sm: "row" }, justifyContent: "space-between", gap: 1.5 }}>
+                  {!isFirstStep ? (
+                    <Button
+                      onClick={() => goToStep(stepIndex - 1)}
+                      startIcon={<ArrowForwardIcon />}
+                      sx={{ ...navBtnSx, flex: { sm: "0 1 280px" }, color: accentText, border: `1.5px solid ${darkMode ? "#d6b77c" : C.night}`, "&:hover": { bgcolor: darkMode ? "rgba(214,183,124,0.12)" : `${C.night}0F` } }}
+                    >
+                      חזרה ל{prevCategory?.name}
+                    </Button>
+                  ) : (
+                    <Box sx={{ flex: { sm: "0 1 280px" }, display: { xs: "none", sm: "block" } }} />
                   )}
-                  {!active && chosen > 0 && (
-                    <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
-                      נבחרו {chosen}
-                    </Typography>
+
+                  {!isLastStep ? (
+                    <Button
+                      onClick={() => goToStep(stepIndex + 1)}
+                      endIcon={<ArrowBackIcon />}
+                      sx={{ ...navBtnSx, flex: { sm: "0 1 320px" }, color: "#FFFFFF", boxShadow: "0 8px 12px rgba(41,71,55,0.16)", ...nextBtnSx }}
+                    >
+                      {currentCategoryCount > 0 ? `המשך ל${nextCategory?.name}` : `דלג ל${nextCategory?.name}`}
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={handleFinish}
+                      endIcon={<ArrowBackIcon />}
+                      sx={{ ...navBtnSx, flex: { sm: "0 1 320px" }, color: "#FFFFFF", boxShadow: "0 8px 12px rgba(41,71,55,0.16)", ...finishBtnSx }}
+                    >
+                      {reachedMinimum && cart.length > 0 ? "סיימנו, מעבר לסיכום הזמנה" : "לצפייה בסל ההזמנה"}
+                    </Button>
                   )}
                 </Box>
-              );
-            })}
 
-            <Typography
-              sx={{ mt: 1, fontSize: 12.5, textAlign: "center", color: "text.secondary" }}
-            >
-              אפשר לעבור לכל שלב בכל רגע
-            </Typography>
-          </Box>
-        </Dialog>
-
-        {/* ===== פתיח (אליו חוזרים בכל מעבר שלב) ===== */}
-        <Box
-          ref={introSectionRef}
-          sx={{
-            width: "100%",
-            maxWidth: 1000,
-            mx: "auto",
-            mt: { xs: 2, md: 4 },
-            mb: { xs: 2, md: 3 },
-            px: { xs: 2, md: 3 },
-            boxSizing: "border-box",
-            // משאיר מקום לנבר ולסרגל השלבים הנעוצים
-            scrollMarginTop: `${stickyTop + stepsBarHeight + 8}px`,
-          }}
-        >
-          <Box
-            sx={{
-              textAlign: "center",
-              bgcolor: darkMode ? "#1e1e1e" : "#fffaf5",
-              border: `1px solid ${darkMode ? "#3a3a3a" : "#eadbc8"}`,
-              borderRadius: 3,
-              px: { xs: 2, md: 5 },
-              py: { xs: 3, md: 4 },
-              boxShadow: darkMode
-                ? "0 4px 18px rgba(0,0,0,0.25)"
-                : "0 4px 18px rgba(100,65,30,0.06)",
-              transition: "background-color 0.3s, border-color 0.3s",
-            }}
-          >
-            <Typography
-              sx={{
-                fontSize: { xs: 23, md: 32 },
-                fontWeight: 800,
-                color: darkMode ? "#e8c99b" : "#6d4228",
-                mb: 1,
-              }}
-            >
-              {isFirstStep ? "הטעם הטוב מתחיל כאן" : `עכשיו הולכים על ${selectedCategory}`}
-            </Typography>
-
-            <Typography
-              sx={{
-                fontSize: { xs: 14, md: 17 },
-                color: darkMode ? "#d0d0d0" : "#62564d",
-                lineHeight: 1.9,
-                maxWidth: 700,
-                mx: "auto",
-              }}
-            >
-              {isFirstStep
-                ? "ברוכים הבאים להזמנת האוכל המוכן שלנו. נבנה את התפריט שלכם יחד, שלב אחר שלב: מתחילים ב" +
-                  selectedCategory +
-                  ", ובסוף עוברים לסיכום. בחרו לפי קילוגרמים או יחידות, בהתאם לאופן שבו כל מנה מוצגת."
-                : "בחרו את המנות שאתם אוהבים, אפשר לחזור לשלב הקודם או לדלג קדימה בכל רגע."}
-            </Typography>
-
-            <Typography
-              sx={{
-                fontSize: { xs: 14, md: 16 },
-                color: darkMode ? "#ff7777" : "#940b11",
-                fontWeight: 600,
-                mt: 1,
-              }}
-            >
-              מינימום הזמנה {MIN_ORDER.toLocaleString("he-IL")} ש"ח
-            </Typography>
-
-            {/* התקדמות לעבר המינימום */}
-            {totalPrice > 0 && (
-              <Typography
-                sx={{
-                  fontSize: { xs: 13, md: 15 },
-                  mt: 0.5,
-                  fontWeight: 600,
-                  color: reachedMinimum
-                    ? darkMode ? "#8fd19e" : "#2e7d32"
-                    : darkMode ? "#d0d0d0" : "#62564d",
-                }}
-              >
-                {reachedMinimum
-                  ? `הגעתם למינימום ההזמנה · סה״כ בסל ₪${totalPrice.toFixed(2)}`
-                  : `בסל כבר ₪${totalPrice.toFixed(2)} · חסרים עוד ₪${missingForMinimum.toFixed(2)} למינימום`}
-              </Typography>
-            )}
-
-            {/* תשלומים: מוצג רק אחרי שהגיעו למינימום ההזמנה */}
-            {totalPrice > 0 && reachedMinimum && (
-              <Typography
-                sx={{
-                  fontSize: { xs: 13, md: 15 },
-                  mt: 0.3,
-                  fontWeight: 600,
-                  color: darkMode ? "#d0d0d0" : "#62564d",
-                }}
-              >
-                או עד {MAX_INSTALLMENTS} תשלומים של ₪{perPayment.toFixed(2)}
-              </Typography>
-            )}
-
-            <Box sx={{ mt: 3, display: "flex", justifyContent: "center", width: "100%" }}>
-              <Box
-                component="button"
-                onClick={() => setOpenCart(true)}
-                sx={{
-                  width: { xs: "100%", sm: 280 },
-                  maxWidth: 320,
-                  minHeight: 56,
-                  px: 3,
-                  py: 1.5,
-                  border: `2px solid ${darkMode ? "#d6b77c" : "#6d4228"}`,
-                  borderRadius: 2,
-                  backgroundColor: darkMode ? "#292929" : "#fffaf5",
-                  color: darkMode ? "#e8c99b" : "#6d4228",
-                  fontSize: 18,
-                  fontWeight: 800,
-                  fontFamily: "inherit",
-                  cursor: "pointer",
-                  transition: "all 0.3s ease",
-                  boxShadow: darkMode
-                    ? "0 3px 10px rgba(0,0,0,0.2)"
-                    : "0 3px 10px rgba(100,65,30,0.08)",
-                  "&:hover": {
-                    backgroundColor: darkMode ? "#d6b77c" : "#6d4228",
-                    color: darkMode ? "#171717" : "#ffffff",
-                    boxShadow: darkMode
-                      ? "0 5px 15px rgba(0,0,0,0.3)"
-                      : "0 5px 15px rgba(100,65,30,0.2)",
-                  },
-                }}
-              >
-                סל הקניות שלך
+                {isLastStep && !reachedMinimum && (
+                  <Typography sx={{ textAlign: "center", mt: 1.5, fontSize: 14, fontWeight: 600, color: darkMode ? "#ff7777" : "#940b11" }}>
+                    חסרים עוד ₪{missingForMinimum.toFixed(2)} כדי להגיע למינימום ההזמנה. אפשר לחזור לשלבים הקודמים ולהוסיף מנות.
+                  </Typography>
+                )}
               </Box>
-            </Box>
-          </Box>
-        </Box>
-
-        {/* ===== כותרת השלב הנוכחי ===== */}
-        <Box sx={{ textAlign: "center", my: 2 }}>
-          <Typography
-            variant="h5"
-            fontWeight="bold"
-            sx={{ color: darkMode ? "#e8c99b" : "#111", transition: "color 0.3s" }}
-          >
-            {selectedCategory}
-          </Typography>
-
-          <Typography
-            variant="body2"
-            sx={{ color: darkMode ? "#bdbdbd" : "gray", transition: "color 0.3s" }}
-          >
-            {currentCategoryCount > 0
-              ? `בחרתם ${currentCategoryCount} מוצרים מהקטגוריה הזו`
-              : "בחרו את המנות שמתאימות לכם, או דלגו לשלב הבא"}
-          </Typography>
-        </Box>
-
-        {/* ===== כפתורי ניווט קטנים (למעלה, לפני המוצרים): חזרה / דלג / המשך ===== */}
-        <Box
-          sx={{
-            width: "100%",
-            maxWidth: 1200,
-            mx: "auto",
-            px: { xs: 2, sm: 3 },
-            boxSizing: "border-box",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 1,
-          }}
-        >
-          {!isFirstStep ? (
-            <Button
-              size="small"
-              onClick={() => goToStep(stepIndex - 1)}
-              startIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />}
-              sx={{
-                height: 38,
-                px: 1.8,
-                borderRadius: "10px",
-                fontWeight: 800,
-                fontSize: 13,
-                color: darkMode ? "#e8c99b" : "#6d4228",
-                border: `1.5px solid ${darkMode ? "#d6b77c" : "#6d4228"}`,
-                bgcolor: "transparent",
-                "&:hover": {
-                  bgcolor: darkMode ? "rgba(214,183,124,0.12)" : "rgba(109,66,40,0.08)",
-                },
-              }}
-            >
-              חזרה ל{prevCategory?.name}
-            </Button>
-          ) : (
-            <Box />
-          )}
-
-          {!isLastStep ? (
-            <Button
-              size="small"
-              onClick={() => goToStep(stepIndex + 1)}
-              endIcon={<ArrowBackIcon sx={{ fontSize: 16 }} />}
-              sx={{
-                height: 38,
-                px: 1.8,
-                borderRadius: "10px",
-                fontWeight: 800,
-                fontSize: 13,
-                color: "#FFFFFF",
-                background:
-                  currentCategoryCount > 0
-                    ? "linear-gradient(135deg, #294737, #1D3529)"
-                    : "linear-gradient(135deg, #8a7a5c, #6f6148)",
-                boxShadow: "0 4px 8px rgba(41,71,55,0.16)",
-                "&:hover": {
-                  background:
-                    currentCategoryCount > 0
-                      ? "linear-gradient(135deg, #355C45, #294737)"
-                      : "linear-gradient(135deg, #9a8a6c, #7f7158)",
-                },
-              }}
-            >
-              {currentCategoryCount > 0
-                ? `המשך ל${nextCategory?.name}`
-                : `דלג ל${nextCategory?.name}`}
-            </Button>
-          ) : (
-            <Button
-              size="small"
-              onClick={handleFinish}
-              endIcon={<ArrowBackIcon sx={{ fontSize: 16 }} />}
-              sx={{
-                height: 38,
-                px: 1.8,
-                borderRadius: "10px",
-                fontWeight: 800,
-                fontSize: 13,
-                color: "#FFFFFF",
-                background: "linear-gradient(135deg, #294737, #1D3529)",
-                boxShadow: "0 4px 8px rgba(41,71,55,0.16)",
-                "&:hover": {
-                  background: "linear-gradient(135deg, #355C45, #294737)",
-                },
-              }}
-            >
-              {reachedMinimum && cart.length > 0 ? "סיימנו, מעבר לסיכום " : "לצפייה בסל ההזמנה"}
-            </Button>
-          )}
-        </Box>
+            </Container>
+          </>
+        )}
 
         {/* ===== כפתור סל צף ===== */}
         <IconButton
@@ -1123,386 +1036,6 @@ useEffect(() => {
             <ShoppingCartIcon fontSize="large" />
           </Badge>
         </IconButton>
-
-        {/* ===== כרטיסי מוצרים ===== */}
-        <Box
-          sx={{
-            width: "100%",
-            maxWidth: 1200,
-            mx: "auto",
-            px: { xs: 1, sm: 3 },
-            py: 3,
-            boxSizing: "border-box",
-          }}
-        >
-          {filteredDishes.length === 0 && (
-            <Typography textAlign="center" color="text.secondary" sx={{ py: 6 }}>
-              אין כרגע מוצרים בקטגוריה הזו. אפשר להמשיך לשלב הבא.
-            </Typography>
-          )}
-
-          <Grid container spacing={4} justifyContent="center" sx={{ width: "100%" }}>
-            {filteredDishes.map((dish) => (
-              <Grid
-                key={dish.id}
-                size={{ xs: 12, sm: 6, md: 3 }}
-                sx={{ display: "flex", justifyContent: "center", alignItems: "stretch" }}
-              >
-                <Card
-                  sx={{
-                    width: { xs: "90%", sm: "100%" },
-                    maxWidth: 320,
-                    height: "100%",
-                    borderRadius: "22px",
-                    overflow: "hidden",
-                    bgcolor: "#FFFFFF",
-                    border: "1px solid #EAE3D7",
-                    boxShadow: "0 8px 28px rgba(38,55,43,0.07)",
-                    transition: "all 0.3s ease",
-                    display: "flex",
-                    flexDirection: "column",
-                    "&:hover": {
-                      transform: "translateY(-6px)",
-                      boxShadow: "0 16px 36px rgba(38,55,43,0.14)",
-                      borderColor: "#C6B184",
-                    },
-                  }}
-                >
-
-                
-                  {/* תמונת המוצר */}
-                  <Box
-                    onClick={() => {
-                      // זום רק כשיש תמונה אמיתית (לא תמונת ברירת המחדל)
-                      if (dish.image?.trim()) {
-                        setZoomImage({ src: dish.image.trim(), name: dish.name });
-                      }
-                    }}
-                    sx={{
-                      position: "relative",
-                      overflow: "hidden",
-                      bgcolor: "#FFFFFF",
-                      cursor: dish.image?.trim() ? "zoom-in" : "default",
-                    }}
-                  >
-                    <CardMedia
-                      component="img"
-                      image={dish.image?.trim() || defaultDishImage}
-                      alt={dish.image?.trim() ? dish.name : "טרם צולמה תמונה למנה"}
-                      onError={(e) => {
-                        if (e.currentTarget.src !== defaultDishImage) {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src = defaultDishImage;
-                        }
-                      }}
-                      sx={{
-                        height: 230,
-                        width: "100%",
-                        objectFit: dish.image?.trim() ? "cover" : "contain",
-                        p: dish.image?.trim() ? 0 : 3,
-                        boxSizing: "border-box",
-                        bgcolor: "#FFFFFF",
-                        transition: "transform 0.5s ease",
-                        "&:hover": {
-                          transform: dish.image?.trim() ? "scale(1.045)" : "none",
-                        },
-                      }}
-                    />
-                    {dish.image?.trim() && (
-                      <Box
-                        sx={{
-                          position: "absolute",
-                          bottom: 10,
-                          left: 10,
-                          width: 30,
-                          height: 30,
-                          borderRadius: "50%",
-                          bgcolor: "rgba(0,0,0,0.55)",
-                          color: "#fff",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          pointerEvents: "none",
-                        }}
-                      >
-                        <ZoomInIcon sx={{ fontSize: 19 }} />
-                      </Box>
-                    )}
-                    
-                    {/* תג מחיר על התמונה */}
-                    <Box
-                      sx={{
-                        position: "absolute",
-                        top: 14,
-                        right: 14,
-                        px: 1.7,
-                        py: 0.8,
-                        borderRadius: "10px",
-                        bgcolor: "rgba(255,255,255,0.94)",
-                        border: "1px solid rgba(198,177,132,0.65)",
-                        color: "#294737",
-                        fontWeight: 700,
-                        fontSize: "0.82rem",
-                        boxShadow: "0 3px 12px rgba(0,0,0,0.08)",
-                      }}
-                    >
-                      {dish.price == null
-                        ? "מחיר בתיאום"
-                        : `₪ ${calculateCustomerPrice(dish.price).toFixed(2)}`}
-                    </Box>
-                  </Box>
-
-
-                  {/* פרטי המוצר */}
-                  <CardContent
-                    sx={{
-                      flexGrow: 1,
-                      display: "flex",
-                      flexDirection: "column",
-                      p: 2.2,
-                      "&:last-child": { pb: 2.2 },
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "flex-start",
-                        gap: 1,
-                        mb: 1.5,
-                      }}
-                    >
-                      <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <Typography
-                          sx={{
-                            fontSize: 20,
-                            fontWeight: 800,
-                            color: "#263F33",
-                            lineHeight: 1.4,
-                            overflowWrap: "anywhere",
-                          }}
-                        >
-                          {dish.name}
-                        </Typography>
-                      </Box>
-
-                      <Box sx={{ flexShrink: 0, textAlign: "left", pl: 0.5 }}>
-                        <Typography
-                          sx={{
-                            fontSize: 17,
-                            fontWeight: 800,
-                            color: "#9B7940",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {dish.price == null
-                            ? "בתיאום"
-                            : `₪ ${calculateCustomerPrice(dish.price).toFixed(2)}`}
-                        </Typography>
-                        <Typography sx={{ mt: 0.5, fontSize: 16, color: "#888477" }}>
-                          מחיר {dish.unit}
-                        </Typography>
-                      </Box>
-                    </Box>
-
-                    <Divider sx={{ mb: 2, borderColor: "#EAE3D7" }} />
-
-                    {/* בחירת כמות */}
-                    <Box
-                      display="flex"
-                      justifyContent="center"
-                      alignItems="center"
-                      gap={2}
-                      mb={2.5}
-                    >
-                      <IconButton
-                        onClick={() => decrease(dish.id)}
-                        aria-label="הפחתת כמות"
-                        sx={{
-                          width: 36,
-                          height: 36,
-                          bgcolor: "#F5F1E8",
-                          color: "#294737",
-                          border: "1px solid #E5DDCE",
-                          "&:hover": { bgcolor: "#EAE2D3" },
-                        }}
-                      >
-                        <RemoveIcon fontSize="small" />
-                      </IconButton>
-
-                      <Typography
-                        sx={{
-                          fontSize: 21,
-                          fontWeight: 800,
-                          color: "#263F33",
-                          width: 36,
-                          textAlign: "center",
-                        }}
-                      >
-                        {quantities[dish.id] || 1}
-                      </Typography>
-
-                      <IconButton
-                        onClick={() => increase(dish.id)}
-                        aria-label="הגדלת כמות"
-                        sx={{
-                          width: 36,
-                          height: 36,
-                          bgcolor: "#E7EEE7",
-                          color: "#294737",
-                          border: "1px solid #D5E1D5",
-                          "&:hover": { bgcolor: "#D6E4D6" },
-                        }}
-                      >
-                        <AddIcon fontSize="small" />
-                      </IconButton>
-                    </Box>
-
-                    <Box sx={{ flexGrow: 1 }} />
-
-                    {/* הוספה לסל */}
-                    <Button
-                      fullWidth
-                      onClick={(e) => addToCart(dish, e)}
-                      startIcon={<ShoppingBagOutlinedIcon sx={{ ml: 0.5 }} />}
-                      sx={{
-                        mt: "auto",
-                        height: 49,
-                        borderRadius: "13px",
-                        fontWeight: 800,
-                        fontSize: 15,
-                        color: "#FFFFFF",
-                        background: "linear-gradient(135deg, #294737, #1D3529)",
-                        boxShadow: "0 8px 12px rgba(41,71,55,0.16)",
-                        transition: "all 0.25s ease",
-                        "&:hover": {
-                          background: "linear-gradient(135deg, #355C45, #294737)",
-                          boxShadow: "0 7px 17px rgba(41,71,55,0.25)",
-                          transform: "translateY(-1px)",
-                        },
-                      }}
-                    >
-                      הוסף לסל
-                    </Button>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-        </Box>
-
-        {/* ===== ניווט בין שלבים: חזרה / דלג / המשך ===== */}
-        <Box
-          sx={{
-            width: "100%",
-            maxWidth: 900,
-            mx: "auto",
-            mt: { xs: 2, md: 4 },
-            mb: { xs: 8, md: 10 },
-            px: { xs: 2, md: 3 },
-            boxSizing: "border-box",
-          }}
-        >
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: { xs: "column-reverse", sm: "row" },
-              alignItems: "stretch",
-              justifyContent: "space-between",
-              gap: 1.5,
-            }}
-          >
-            {/* חזרה לקטגוריה הקודמת (בשלב הראשון אין, נשאר מקום ריק לשמירת הפריסה) */}
-            {!isFirstStep ? (
-              <Button
-                onClick={() => goToStep(stepIndex - 1)}
-                startIcon={<ArrowForwardIcon />}
-                sx={{
-                  flex: { sm: "0 1 280px" },
-                  height: 54,
-                  borderRadius: "14px",
-                  fontWeight: 800,
-                  fontSize: 15,
-                  color: darkMode ? "#e8c99b" : "#6d4228",
-                  border: `2px solid ${darkMode ? "#d6b77c" : "#6d4228"}`,
-                  bgcolor: "transparent",
-                  "&:hover": {
-                    bgcolor: darkMode ? "rgba(214,183,124,0.12)" : "rgba(109,66,40,0.08)",
-                  },
-                }}
-              >
-                חזרה ל{prevCategory?.name}
-              </Button>
-            ) : (
-              <Box sx={{ flex: { sm: "0 1 280px" }, display: { xs: "none", sm: "block" } }} />
-            )}
-
-            {/* המשך / דילוג / סיום */}
-            {!isLastStep ? (
-              <Button
-                onClick={() => goToStep(stepIndex + 1)}
-                endIcon={<ArrowBackIcon />}
-                sx={{
-                  flex: { sm: "0 1 320px" },
-                  height: 54,
-                  borderRadius: "14px",
-                  fontWeight: 800,
-                  fontSize: 15,
-                  color: "#FFFFFF",
-                  background:
-                    currentCategoryCount > 0
-                      ? "linear-gradient(135deg, #294737, #1D3529)"
-                      : "linear-gradient(135deg, #8a7a5c, #6f6148)",
-                  boxShadow: "0 8px 12px rgba(41,71,55,0.16)",
-                  "&:hover": {
-                    background:
-                      currentCategoryCount > 0
-                        ? "linear-gradient(135deg, #355C45, #294737)"
-                        : "linear-gradient(135deg, #9a8a6c, #7f7158)",
-                  },
-                }}
-              >
-                {currentCategoryCount > 0
-                  ? `המשך ל${nextCategory?.name}`
-                  : `דלג ל${nextCategory?.name}`}
-              </Button>
-            ) : (
-              <Button
-                onClick={handleFinish}
-                endIcon={<ArrowBackIcon />}
-                sx={{
-                  flex: { sm: "0 1 320px" },
-                  height: 54,
-                  borderRadius: "14px",
-                  fontWeight: 800,
-                  fontSize: 15,
-                  color: "#FFFFFF",
-                  background: "linear-gradient(135deg, #294737, #1D3529)",
-                  boxShadow: "0 8px 12px rgba(41,71,55,0.16)",
-                  "&:hover": {
-                    background: "linear-gradient(135deg, #355C45, #294737)",
-                  },
-                }}
-              >
-                {reachedMinimum && cart.length > 0 ? "סיימנו, מעבר לסיכום הזמנה" : "לצפייה בסל ההזמנה"}
-              </Button>
-            )}
-          </Box>
-
-          {isLastStep && !reachedMinimum && (
-            <Typography
-              sx={{
-                textAlign: "center",
-                mt: 1.5,
-                fontSize: 14,
-                fontWeight: 600,
-                color: darkMode ? "#ff7777" : "#940b11",
-              }}
-            >
-              חסרים עוד ₪{missingForMinimum.toFixed(2)} כדי להגיע למינימום ההזמנה. אפשר לחזור לשלבים הקודמים ולהוסיף מנות.
-            </Typography>
-          )}
-        </Box>
 
         {/* ===== אנימציית תמונה אל הסל ===== */}
         {animateImage && (
@@ -1799,7 +1332,7 @@ useEffect(() => {
           )}
         </Drawer>
 
-        {/* ===== זום על תמונה מהסל - מסך מלא ===== */}
+        {/* ===== זום על תמונה (מהתפריט ומהסל) - מסך מלא ===== */}
         <Dialog
           fullScreen
           open={!!zoomImage}

@@ -44,7 +44,7 @@ const REQUIRE_FULL_SELECTION = true;
 const STEP_IMAGES = {
   intro: "",
   salads: "https://res.cloudinary.com/dhkegagjk/image/upload/v1795350539/%D7%9E%D7%96%D7%A0%D7%95%D7%9F_%D7%A1%D7%9C%D7%98%D7%99%D7%9D_%D7%99%D7%9D_%D7%AA%D7%99%D7%9B%D7%95%D7%A0%D7%99_%D7%A2%D7%A9%D7%99%D7%A8_r6ds54.png", // תמונת סלטים
-  first: "https://res.cloudinary.com/dhkegagjk/image/upload/v1795350976/%D7%9E%D7%96%D7%A0%D7%95%D7%9F_%D7%97%D7%92%D7%99%D7%92%D7%99_%D7%A2%D7%9D_%D7%93%D7%92%D7%99%D7%9D_%D7%95%D7%9E%D7%90%D7%A4%D7%99%D7%9D_zd6b1s.png",  // תמונת מנות ראשונות
+  first: "https://res.cloudinary.com/dhkegagjk/image/upload/v1795463936/%D7%9E%D7%96%D7%A0%D7%95%D7%9F_%D7%A4%D7%99%D7%A8%D7%95%D7%AA_%D7%99%D7%9D_%D7%A2%D7%A9%D7%99%D7%A8_%D7%95%D7%9E%D7%A8%D7%94%D7%99%D7%91_nbjsev.png",  // תמונת מנות ראשונות
   main: "https://res.cloudinary.com/dhkegagjk/image/upload/v1795351155/%D7%9E%D7%96%D7%A0%D7%95%D7%9F_%D7%97%D7%92%D7%99%D7%92%D7%99_%D7%A9%D7%9C_%D7%91%D7%A9%D7%A8%D7%99%D7%9D_%D7%95%D7%AA%D7%95%D7%A1%D7%A4%D7%95%D7%AA_txhpuo.png",   // תמונת מנות עיקריות
   sides: "https://res.cloudinary.com/dhkegagjk/image/upload/v1795351158/%D7%9E%D7%96%D7%A0%D7%95%D7%9F_%D7%99%D7%9D_%D7%AA%D7%99%D7%9B%D7%95%D7%A0%D7%99_%D7%A2%D7%A9%D7%99%D7%A8_%D7%95%D7%97%D7%92%D7%99%D7%92%D7%99_kz5utj.png",  // תמונת תוספות
 };

@@ -1456,7 +1456,13 @@ app.delete('/api/deleteImage/:public_id',authenticateToken, async (req, res) => 
 /* =====================================================================
             נתיבים שמעלית קובץ של לקוח לקלודנרי 
    ===================================================================== */
+/* =====================================================================
+   להדביק ב-server.js מיד אחרי בלוק ה-Cloudinary הקיים שלך
+   (אחרי נתיב deleteImage), באותו מקום ובאותה רמה כמוהו.
 
+   משתמש ב-multer וב-cloudinary שכבר מוגדרים אצלך. אין כאן require חדש
+   ואין התקנה חדשה. אין שום שינוי בדאטאבייס.
+   ===================================================================== */
 
 //--------Cloudinary---קבצי PDF של הזמנות סגורות, בתיקייה נפרדת close_orders -----------------------
 const pdfUpload = multer({
@@ -1528,15 +1534,20 @@ app.post('/api/ClosedOrders/upload/:orderId', authenticateToken, (req, res) => {
 });
 
 //--------צפייה / הורדה: השרת מושך מ-Cloudinary ומעביר הלאה (נשאר מוגן בטוקן) -------------------
+// משתמשים בכתובת הורדה מאומתת (API) ולא בכתובת הגשה רגילה, כדי לעקוף את החסימה של PDF בחשבון חינמי
 app.get('/api/ClosedOrders/file/:orderId', authenticateToken, async (req, res) => {
   try {
-    const signedUrl = cloudinary.url(closeOrderPublicId(req.params.orderId), {
-      ...RAW_PRIVATE,
-      sign_url: true,
-      secure: true,
-    });
-    const cloudRes = await fetch(signedUrl);
-    if (!cloudRes.ok) return res.status(404).json({ message: 'לא נמצא קובץ' });
+    const downloadUrl = cloudinary.utils.private_download_url(
+      closeOrderPublicId(req.params.orderId),
+      undefined, // בקבצי raw הסיומת כבר בתוך ה-public_id
+      { ...RAW_PRIVATE, expires_at: Math.floor(Date.now() / 1000) + 300 }
+    );
+    const cloudRes = await fetch(downloadUrl);
+    if (!cloudRes.ok) {
+      const body = await cloudRes.text().catch(() => '');
+      console.error('Cloudinary download failed:', cloudRes.status, body.slice(0, 300));
+      return res.status(cloudRes.status === 404 ? 404 : 502).json({ message: 'לא נמצא קובץ' });
+    }
     const buffer = Buffer.from(await cloudRes.arrayBuffer());
     res.setHeader('Content-Type', 'application/pdf');
     res.send(buffer);

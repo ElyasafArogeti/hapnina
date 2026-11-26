@@ -8,61 +8,81 @@ import {
   ListItem,
   ListItemButton,
   Typography,
-  ListItemText
+  ListItemText,
 } from "@mui/material";
+import { BsPersonCircle } from "react-icons/bs";
 import {
-  BsPersonCircle
-} from "react-icons/bs";
+  FaHome,
+  FaUtensils,
+  FaQuestionCircle,
+  FaInfoCircle,
+  FaPhoneAlt,
+  FaShoppingBasket,
+  FaWineGlassAlt,
+  FaTorah,
+  FaBaby,
+  FaDove,
+  FaChevronDown,
+  FaTimes,
+} from "react-icons/fa";
 import MenuIcon from "@mui/icons-material/Menu";
 import logo from "../../assets/imgs/logo444.png";
 import logokoshr from "../../assets/imgs/logokoshr.png";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import barmitzvah from "../../assets/imgs/barmitzvah.png";
-import { HiChevronDoubleDown } from "react-icons/hi";
 
+/* ============ טוקני עיצוב - שחור וזהב ============ */
+const GOLD = "#D4AF37";
+const GOLD_LIGHT = "#F3E2A0";
+const GOLD_DEEP = "#9C7A1F";
+const GOLD_GRADIENT = `linear-gradient(135deg, ${GOLD_LIGHT} 0%, ${GOLD} 48%, ${GOLD_DEEP} 100%)`;
+const GOLD_LINE =
+  "linear-gradient(90deg, transparent 0%, rgba(212,175,55,0.15) 15%, #D4AF37 50%, rgba(212,175,55,0.15) 85%, transparent 100%)";
+const IVORY = "#F6F1E4";
 
-
-
+const goldText = {
+  background: GOLD_GRADIENT,
+  WebkitBackgroundClip: "text",
+  WebkitTextFillColor: "transparent",
+  backgroundClip: "text",
+};
 
 const NavbarHome = () => {
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
   const toggleDrawer = (open) => () => {
     setDrawerOpen(open);
   };
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-useEffect(() => {
-  const handleScroll = () => {
-    setIsScrolled(window.scrollY > 20);
-  };
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
 
-  handleScroll();
+    handleScroll();
 
-  window.addEventListener("scroll", handleScroll, {
-    passive: true,
-  });
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
 
-  return () => {
-    window.removeEventListener("scroll", handleScroll);
-  };
-}, []);
-
-
-// בתוך הקומפוננטה, לפני ה-return:
-const [isScrolled, setIsScrolled] = useState(false);
-
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   //  שליחת הנתונים לתפריט הגנרי
-const handleNavigateToBarMitzvah = () => {  //בר מצווה 
+  const handleNavigateToBarMitzvah = () => {
+    //בר מצווה
     const eventImage =
-    "https://res.cloudinary.com/dhkegagjk/image/upload/v1795002343/%D7%97%D7%92%D7%99%D7%92%D7%AA_%D7%91%D7%A8_%D7%95%D7%91%D7%AA_%D7%9E%D7%A6%D7%95%D7%95%D7%94_%D7%97%D7%92%D7%99%D7%92%D7%99%D7%AA_ypm6ct.png";
+      "https://res.cloudinary.com/dhkegagjk/image/upload/v1795002343/%D7%97%D7%92%D7%99%D7%92%D7%AA_%D7%91%D7%A8_%D7%95%D7%91%D7%AA_%D7%9E%D7%A6%D7%95%D7%95%D7%94_%D7%97%D7%92%D7%99%D7%92%D7%99%D7%AA_ypm6ct.png";
 
     navigate("/GenericOrder", {
       state: {
         eventName: "בר/בת מצווה",
-         minGuests: 60,  
+        minGuests: 60,
         pricePerDish: 110,
         selectionLimits: {
           salads: 8,
@@ -70,10 +90,10 @@ const handleNavigateToBarMitzvah = () => {  //בר מצווה
           main_courses: 2,
           side_dishes: 2,
         },
-       eventImage, 
+        eventImage,
         hiddenItems: {
           salads: [
-           "חסה, שרי ונבטים ברוטב",
+            "חסה, שרי ונבטים ברוטב",
             "מטבוחה",
             "שרי בבזיליקום",
             "פלפל מתוק בצבעים",
@@ -82,10 +102,10 @@ const handleNavigateToBarMitzvah = () => {  //בר מצווה
           ],
           first_courses: [
             "נסיכת הנילוס מזרחי",
-           "ארטישוק ממולא בשר",
-           "כבדי עוף מוקפצים",
-           "פילה סלמון ברוטב פסטו",
-           "פילה סלמון ברוטב אדם",
+            "ארטישוק ממולא בשר",
+            "כבדי עוף מוקפצים",
+            "פילה סלמון ברוטב פסטו",
+            "פילה סלמון ברוטב אדם",
             "מוסקה בשרית",
             "מאפה פילו במילוי פרגית",
             "קרואסון אסאדו",
@@ -94,40 +114,41 @@ const handleNavigateToBarMitzvah = () => {  //בר מצווה
           main_courses: [
             "כרעיים עוף ממולא",
             "חזה עוף ממולא",
-              "אצבעות אסאדו בסגנון השף",
-              "צלי בקר מספר 5",
-              "צלי בקר מספר 6",
-              "בשר ראש עם חומוס",
-              "פרגית ממולא",
+            "אצבעות אסאדו בסגנון השף",
+            "צלי בקר מספר 5",
+            "צלי בקר מספר 6",
+            "בשר ראש עם חומוס",
+            "פרגית ממולא",
           ],
           side_dishes: [
             "זיתים מרוקאים",
-          "ארטישוק ופטריות",
-           "קוסקוס + מרק ירקות",
+            "ארטישוק ופטריות",
+            "קוסקוס + מרק ירקות",
             "טנזיה",
           ],
         },
       },
     });
-};
-const handleNavigateToBrit = () => { //ברית
-  navigate("/GenericOrder", {
-    state: {
-      eventName: " ברית מילה  ",
-        minGuests: 30,          // <-- השורה החדשה
-      pricePerDish: 89,
-      selectionLimits: {
-        salads: 8,
-        main_courses: 2,
-        side_dishes: 3,
-      },
-      eventImage:
-        "https://res.cloudinary.com/dhkegagjk/image/upload/v1752409193/%D7%91%D7%A8%D7%99%D7%AA_3_i9lfck.jpg",
-       hiddenItems: {
+  };
+  const handleNavigateToBrit = () => {
+    //ברית
+    navigate("/GenericOrder", {
+      state: {
+        eventName: " ברית מילה  ",
+        minGuests: 30,
+        pricePerDish: 89,
+        selectionLimits: {
+          salads: 8,
+          main_courses: 2,
+          side_dishes: 3,
+        },
+        eventImage:
+          "https://res.cloudinary.com/dhkegagjk/image/upload/v1752409193/%D7%91%D7%A8%D7%99%D7%AA_3_i9lfck.jpg",
+        hiddenItems: {
           salads: [
-             "קינואה",
-           "גזר מרוקאי מבושל",
-           "תפו'א במיונז",
+            "קינואה",
+            "גזר מרוקאי מבושל",
+            "תפו'א במיונז",
             "חסה, שרי ונבטים ברוטב",
             "שרי בבזיליקום",
             "פלפל מתוק בצבעים",
@@ -140,42 +161,40 @@ const handleNavigateToBrit = () => { //ברית
             "בשר ראש עם חומוס",
             "פרגית ממולא",
             "רוסטביף",
-  
-
           ],
           side_dishes: [
             "זיתים מרוקאים",
             "ארטישוק ופטריות",
             "טנזיה",
-            "פטוצ'יני"  ,
-               "קוסקוס עם ירקות",
-
+            "פטוצ'יני",
+            "קוסקוס עם ירקות",
           ],
         },
-    },
-  });
-};
-const handleNavigateToRentals = () => { //אזכרות
-   navigate("/GenericOrder", {
-    state: {
-      eventName: " אזכרות  ",
-        minGuests: 30,          // <--  מינימום המנות 
-      pricePerDish: 77,
-      selectionLimits: {
-        salads: 5,
-        main_courses: 2,
-        side_dishes: 2,
       },
-      eventImage:
-        "https://res.cloudinary.com/dhkegagjk/image/upload/v1793523780/%D7%90%D7%95%D7%94%D7%9C_%D7%90%D7%96%D7%9B%D7%A8%D7%94_%D7%95%D7%A0%D7%A8_%D7%96%D7%99%D7%9B%D7%A8%D7%95%D7%9F_cnyrla.png",
-      hiddenItems: {
+    });
+  };
+  const handleNavigateToRentals = () => {
+    //אזכרות
+    navigate("/GenericOrder", {
+      state: {
+        eventName: " אזכרות  ",
+        minGuests: 30,
+        pricePerDish: 77,
+        selectionLimits: {
+          salads: 5,
+          main_courses: 2,
+          side_dishes: 2,
+        },
+        eventImage:
+          "https://res.cloudinary.com/dhkegagjk/image/upload/v1793523780/%D7%90%D7%95%D7%94%D7%9C_%D7%90%D7%96%D7%9B%D7%A8%D7%94_%D7%95%D7%A0%D7%A8_%D7%96%D7%99%D7%9B%D7%A8%D7%95%D7%9F_cnyrla.png",
+        hiddenItems: {
           salads: [
             "חסה, שרי ונבטים ברוטב",
             "סלט ירוק",
-           "קינואה",
-           "גזר מרוקאי מבושל",
-           "תפו'א במיונז",
-             "סלט בטטה",
+            "קינואה",
+            "גזר מרוקאי מבושל",
+            "תפו'א במיונז",
+            "סלט בטטה",
           ],
           main_courses: [
             "כרעיים עוף ממולא",
@@ -187,541 +206,748 @@ const handleNavigateToRentals = () => { //אזכרות
             "פרגית ממולא",
             "רוסטביף",
           ],
-          side_dishes: [   
-            "ארטישוק ופטריות",
-            "טנזיה",
-            "פטוצ'יני"
-          ],
+          side_dishes: ["ארטישוק ופטריות", "טנזיה", "פטוצ'יני"],
         },
-    },
-});
-};
+      },
+    });
+  };
 
-
-
-
-// קישורים לסוגים בתצוגת מובייל
+  // קישורים לסוגים בתצוגת מובייל
   const dropdownItems = [
-    {label: "חבילת שבת מפוארת", to: "/Sabbath"},
-    { label: "חבילת בר/בת מצווה", onClick: handleNavigateToBarMitzvah },
-    { label: "חבילת ברית מילה",  onClick: handleNavigateToBrit },
-    { label: "חבילת אזכרה",  onClick: handleNavigateToRentals },
+    { label: "חבילת שבת מפוארת", to: "/Sabbath", icon: FaWineGlassAlt },
+    // { label: "חבילת בר/בת מצווה", onClick: handleNavigateToBarMitzvah, icon: FaTorah },
+    { label: "חבילת ברית מילה", onClick: handleNavigateToBrit, icon: FaBaby },
+    { label: "חבילת אזכרה", onClick: handleNavigateToRentals, icon: FaDove },
   ];
 
+  // קישורים - מחשב
+  const desktopLinks = [
+    { label: "דף הבית", to: "/" },
+    { label: "אוכל מוכן עד הבית", to: "/MainCourse" },
+    { label: "שאלות ותשובות", to: "/FAQAccordion" },
+    { label: "אודות", to: "/about" },
+    { label: "צור קשר", to: "/contact" },
+  ];
 
-//  <Box  אם אני לא רוצה שקיפות בזמן גלילה להחזיר את הקוד הזה 
-//    dir="rtl"
-//      sx={{
-//      position: "absolute",
-//      top: 0,
-//      left: 0,
-//      width: "100%",
-//      height: "90px",
-//      backgroundColor: "black",
-//      zIndex: 1000,
-//      display: "flex",
-//      alignItems: "center",
-//      justifyContent: "space-between",
-//      boxSizing: "border-box",
-//      px: { xs: 1, md: 2 },
-//    }}
-//  >
+  // קישורים - מובייל
+  const mobileLinks = [
+    { label: "דף הבית", to: "/", icon: FaHome },
+    { label: "אוכל מוכן עד הבית", to: "/MainCourse", icon: FaUtensils },
+    { label: "אודות ", to: "/about", icon: FaInfoCircle },
+    { label: "צור קשר", to: "/contact", icon: FaPhoneAlt },
+    { label: "שאלות ותשובות", to: "/FAQAccordion", icon: FaQuestionCircle },
+  ];
 
-
-return (
-  <Box
-    dir="rtl"  // שקיפות הנבבר בשעת גלילה 
-    sx={{
-      position: "fixed",
-      top: 0,
-      left: 0,
-      width: "100%",
-      height: "90px",
-
-      // שחור מלא בראש העמוד, שקיפות בגלילה
-      backgroundColor: isScrolled
-        ? "rgba(0, 0, 0, 0.55)"
-        : "#000000",
-
-      // אפקט זכוכית עדין בגלילה
-      backdropFilter: isScrolled
-        ? "blur(12px)"
-        : "blur(0px)",
-      WebkitBackdropFilter: isScrolled
-        ? "blur(12px)"
-        : "blur(0px)",
-
-      // צל משתנה לפי מצב הגלילה
-      boxShadow: isScrolled
-        ? "0 5px 25px rgba(0, 0, 0, 0.25)"
-        : "0 3px 18px rgba(0, 0, 0, 0.65)",
-
-      borderBottom: isScrolled
-        ? "1px solid rgba(255, 215, 0, 0.12)"
-        : "1px solid rgba(255, 255, 255, 0.06)",
-
-      transition:
-        "background-color 0.4s ease, backdrop-filter 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease",
-
-      zIndex: 1000,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      boxSizing: "border-box",
-      px: { xs: 1, md: 2 },
-    }}
-  >
-
-    {/* לוגו ראשי - מרכז בטלפון, צד שמאל במחשב */}
+  /* עיגול זהב לאייקון */
+  const iconBadge = (Icon, size = 38) => (
     <Box
+      className="row-badge"
       sx={{
-        position: "absolute",
-        left: { xs: "50%", md: 20 },
-        top: "50%",
-        transform: {
-          xs: "translate(-50%, -50%)",
-          md: "translateY(-35%)",
-        },
+        width: size,
+        height: size,
+        minWidth: size,
+        borderRadius: "50%",
         display: "flex",
-        alignItems: "center",
-        zIndex: 4,
-      }}
-    >
-      <Link component={RouterLink} to="/" underline="none">
-        <Box
-          component="img"
-          src={logo}
-          alt="אולם האירועים הפנינה"
-          sx={{
-            width: { xs: "140px", sm: "200px", md: "200px" },
-            height: { xs: "100px", sm: "200px", md: "150px" },
-            position: "relative",
-            maxHeight: "150px",
-            borderRadius: "8px",
-            marginTop: "auto",
-            cursor: "pointer",
-            objectFit: "cover",
-            objectPosition: "left center",
-            WebkitMaskImage:
-              "linear-gradient(to bottom, black 0%, black 72%, rgba(0,0,0,0.85) 86%, transparent 100%)",
-            maskImage:
-              "linear-gradient(to bottom, black 0%, black 72%, rgba(0,0,0,0.85) 86%, transparent 100%)",
-          }}
-        />
-      </Link>
-    </Box>
-
-    {/* קישורים - מרכז הכותרת במחשב בלבד */}
-    <Box
-      sx={{
-        display: { xs: "none", md: "flex" },
-        position: "absolute",
-        left: "50%",
-        top: "50%",
-        transform: "translate(-50%, -50%)",
         alignItems: "center",
         justifyContent: "center",
-        gap: { md: 1.5, lg: 2.5 },
-        whiteSpace: "nowrap",
+        color: GOLD,
+        fontSize: size * 0.42,
+        background:
+          "radial-gradient(circle at 30% 25%, rgba(243,226,160,0.22), rgba(212,175,55,0.06) 70%)",
+        border: "1px solid rgba(212,175,55,0.4)",
+        transition: "all 0.3s ease",
       }}
     >
-      {[
-        { label: "דף הבית", to: "/" },
-        { label: "אוכל מוכן עד הבית", to: "/MainCourse" },
-        { label: "שאלות ותשובות", to: "/FAQAccordion" },
-        { label: "אודות", to: "/about" },
-        { label: "צור קשר", to: "/contact" },
-      ].map((link) => (
-        <Link
-          key={link.to}
-          component={RouterLink}
-          to={link.to}
-          underline="none"
-          sx={{
-            color: "#FFF",
-            fontSize: { md: "0.85rem", lg: "0.95rem" },
-            transition: "color 0.3s ease",
-            "&:hover": {
-              color: "#FFD700",
-            },
-          }}
-        >
-          {link.label}
-        </Link>
-      ))}
+      <Icon />
+    </Box>
+  );
 
-    
-{/* תפריט הזמנות אונליין */}
-<Box
-  onMouseEnter={() => setIsDropdownOpen(true)}
-  onMouseLeave={() => setIsDropdownOpen(false)}
-  sx={{ position: "relative" }}
->
-  <Box
-    sx={{
-      display: "flex",
-      alignItems: "center",
-      gap: 0.7,
-    }}
-  >
-    
-  <HiChevronDoubleDown  style={{ color: "#FFD700", fontSize: "0.85rem" ,  cursor: "pointer" }} />
-  
- 
-    <Link
-      component={RouterLink}
-      to="/OrdersOnline"
-      underline="none"
-      sx={{
-        color: "#FFF",
-        fontSize: { md: "0.85rem", lg: "0.95rem" },
-        cursor: "pointer",
-        transition: "color 0.3s ease",
-        "&:hover": { color: "#FFD700" },
-      }}
-    >
-      הזמנות אונליין
-    </Link>
+  /* שורה בתפריט המובייל */
+  const drawerRowSx = {
+    gap: 1.8,
+    py: 1.3,
+    px: 1.6,
+    my: 0.7,
+    borderRadius: "16px",
+    color: IVORY,
+    border: "1px solid rgba(212,175,55,0.16)",
+    background:
+      "linear-gradient(135deg, rgba(255,255,255,0.045), rgba(255,255,255,0.01))",
+    transition: "all 0.3s ease",
+    "&:hover, &:active": {
+      borderColor: "rgba(212,175,55,0.7)",
+      background:
+        "linear-gradient(135deg, rgba(212,175,55,0.18), rgba(212,175,55,0.04))",
+      color: GOLD_LIGHT,
+      transform: "translateX(-3px)",
+    },
+    "&:hover .row-badge, &:active .row-badge": {
+      background: GOLD_GRADIENT,
+      color: "#000",
+      borderColor: "transparent",
+    },
+  };
 
+  const rowAnim = (i) => ({
+    initial: { opacity: 0, x: 24 },
+    animate: { opacity: 1, x: 0 },
+    transition: { delay: 0.08 + i * 0.05, duration: 0.35, ease: "easeOut" },
+  });
+
+  return (
     <Box
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setIsDropdownOpen((prev) => !prev);
-      }}
+      dir="rtl"
       sx={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "90px",
+
+        // שחור עמוק בראש העמוד, זכוכית כהה בגלילה
+        background: isScrolled
+          ? "linear-gradient(180deg, rgba(8,8,8,0.78), rgba(0,0,0,0.6))"
+          : "linear-gradient(180deg, #000000 0%, #0b0a07 100%)",
+        backdropFilter: isScrolled ? "blur(16px) saturate(140%)" : "blur(0px)",
+        WebkitBackdropFilter: isScrolled
+          ? "blur(16px) saturate(140%)"
+          : "blur(0px)",
+        boxShadow: isScrolled
+          ? "0 8px 30px rgba(0,0,0,0.45)"
+          : "0 4px 24px rgba(0,0,0,0.7)",
+        transition:
+          "background 0.4s ease, backdrop-filter 0.4s ease, box-shadow 0.4s ease",
+
+        zIndex: 1000,
         display: "flex",
         alignItems: "center",
-        cursor: "pointer",
-        color: "#FFD700",
-        fontSize: "0.85rem",
-        gap: 0.3,
+        justifyContent: "space-between",
+        boxSizing: "border-box",
+        px: { xs: 1, md: 2 },
+
+        // קו זהב עדין בתחתית
+        "&::after": {
+          content: '""',
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: "1px",
+          background: GOLD_LINE,
+          opacity: isScrolled ? 0.55 : 1,
+          transition: "opacity 0.4s ease",
+          pointerEvents: "none",
+        },
       }}
     >
-    <HiChevronDoubleDown />
-    
-    </Box>
-  </Box>
-
-  <AnimatePresence>
-    {isDropdownOpen && (
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -10 }}
-        transition={{ duration: 0.25 }}
-        style={{
+      {/* לוגו ראשי - מרכז בטלפון, צד שמאל במחשב */}
+      <Box
+        sx={{
           position: "absolute",
-          top: "100%",
-          right: 0,
-          paddingTop: 12,
-          backgroundColor: "#080808",
-          boxShadow: "0 8px 25px rgba(0,0,0,0.5)",
-          borderRadius: "0 0 8px 8px",
-          overflow: "hidden",
-          zIndex: 999,
-          minWidth: 210,
+          left: { xs: "50%", md: 20 },
+          top: "50%",
+          transform: {
+            xs: "translate(-50%, -50%)",
+            md: "translateY(-35%)",
+          },
+          display: "flex",
+          alignItems: "center",
+          zIndex: 4,
         }}
       >
-        {dropdownItems.map((item) => (
+        <Link component={RouterLink} to="/" underline="none">
           <Box
-            key={item.label}
-            onClick={() => {
-              if (item.onClick) {
-                item.onClick();
-              } else {
-                navigate(item.to);
-              }
-              setIsDropdownOpen(false);
-            }}
+            component="img"
+            src={logo}
+            alt="אולם האירועים הפנינה"
             sx={{
-              padding: "10px 20px",
-              color: "#FFF",
-              fontSize: "0.95rem",
+              width: { xs: "140px", sm: "200px", md: "200px" },
+              height: { xs: "100px", sm: "200px", md: "150px" },
+              position: "relative",
+              maxHeight: "150px",
+              borderRadius: "8px",
+              marginTop: "auto",
               cursor: "pointer",
-              transition: "background-color 0.3s ease, color 0.3s ease",
+              objectFit: "cover",
+              objectPosition: "left center",
+              filter: "drop-shadow(0 4px 14px rgba(212,175,55,0.22))",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, black 0%, black 72%, rgba(0,0,0,0.85) 86%, transparent 100%)",
+              maskImage:
+                "linear-gradient(to bottom, black 0%, black 72%, rgba(0,0,0,0.85) 86%, transparent 100%)",
+            }}
+          />
+        </Link>
+      </Box>
+
+      {/* קישורים - מרכז הכותרת במחשב בלבד */}
+      <Box
+        sx={{
+          display: { xs: "none", md: "flex" },
+          position: "absolute",
+          left: "50%",
+          top: "50%",
+          transform: "translate(-50%, -50%)",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: { md: 2, lg: 3.5 },
+          whiteSpace: "nowrap",
+        }}
+      >
+        {desktopLinks.map((link) => (
+          <Link
+            key={link.to}
+            component={RouterLink}
+            to={link.to}
+            underline="none"
+            sx={{
+              position: "relative",
+              py: 0.8,
+              color: IVORY,
+              fontSize: { md: "0.88rem", lg: "1rem" },
+              fontWeight: 500,
+              letterSpacing: "0.3px",
+              transition: "color 0.3s ease",
+              "&::after": {
+                content: '""',
+                position: "absolute",
+                bottom: 0,
+                left: "50%",
+                width: 0,
+                height: "2px",
+                borderRadius: "2px",
+                background: GOLD_GRADIENT,
+                transform: "translateX(-50%)",
+                transition: "width 0.35s ease",
+              },
               "&:hover": {
-                backgroundColor: "#222",
-                color: "#FFD700",
+                color: GOLD_LIGHT,
+              },
+              "&:hover::after": {
+                width: "100%",
               },
             }}
           >
-            {item.label}
-          </Box>
+            {link.label}
+          </Link>
         ))}
-      </motion.div>
-    )}
-  </AnimatePresence>
-</Box>
 
-      
-    </Box>
+        {/* תפריט הזמנות אונליין */}
+        <Box
+          onMouseEnter={() => setIsDropdownOpen(true)}
+          onMouseLeave={() => setIsDropdownOpen(false)}
+          sx={{ position: "relative" }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 0.9,
+              px: 2,
+              py: 0.7,
+              borderRadius: "999px",
+              border: "1px solid rgba(212,175,55,0.55)",
+              background: isDropdownOpen
+                ? "linear-gradient(135deg, rgba(212,175,55,0.22), rgba(212,175,55,0.06))"
+                : "linear-gradient(135deg, rgba(212,175,55,0.1), rgba(212,175,55,0.02))",
+              boxShadow: isDropdownOpen
+                ? "0 0 22px rgba(212,175,55,0.25)"
+                : "none",
+              transition: "all 0.3s ease",
+            }}
+          >
+            <Link
+              component={RouterLink}
+              to="/OrdersOnline"
+              underline="none"
+              sx={{
+                ...goldText,
+                fontSize: { md: "0.88rem", lg: "1rem" },
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              הזמנות אונליין
+            </Link>
 
-    {/* לוגו כשרות - הכי ימינה במחשב */}
-    <Box
-      component="img"
-      src={logokoshr}
-      alt="כשר בהשגחת הרב מחפוד"
-      sx={{
-        display: { xs: "none", md: "block" },
-        position: "absolute",
-        right: { md: 8, lg: 12 },
-        top: "50%",
-        transform: "translateY(-50%)",
-        width: 130,
-        height: 140,
-        objectFit: "contain",
-        zIndex: 6,
-      }}
-    />
+            <Box
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsDropdownOpen((prev) => !prev);
+              }}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                cursor: "pointer",
+                color: GOLD,
+                fontSize: "0.72rem",
+                transition: "transform 0.3s ease",
+                transform: isDropdownOpen ? "rotate(180deg)" : "rotate(0deg)",
+              }}
+            >
+              <FaChevronDown />
+            </Box>
+          </Box>
 
-  
-{/* אייקונים - משמאל ללוגו הכשרות במחשב */}
-<Box
-  sx={{
-    display: { xs: "none", md: "flex" },
-    position: "absolute",
-    right: { md: 120, lg: 150 },
-    top: "50%",
-    transform: "translateY(-50%)",
-    alignItems: "center",
-    gap: 0.5,
-    zIndex: 6,
-  }}
->
-  <IconButton
-    component={RouterLink}
-    to="/PersonalAreaLogin"
-    aria-label="אזור אישי"
-    sx={{
-      color: "#FFF",
-      p: 0.75,
-      display: "flex",
-      flexDirection: "column",
-      gap: 0.2,
-      "&:hover": { color: "#FFD700" },
-    }}
-  >
-    <BsPersonCircle size={18} />
-
-    <Typography
-      sx={{
-        textAlign: "center",
-        color: "#FFF",
-        fontSize: "8px",
-        lineHeight: 1,
-        letterSpacing: "0px",
-        whiteSpace: "nowrap",
-      }}
-    >
-      אזור אישי
-    </Typography>
-  </IconButton>
-</Box>
-
-
-
-
-{/* אייקונים ולוגו כשרות - טלפון בצד שמאל */}
-<Box
-  sx={{
-    display: { xs: "flex", md: "none" },
-    position: "absolute",
-    left: 4,
-    top: "50%",
-    transform: "translateY(-50%)",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 0,
-    zIndex: 6,
-  }}
->
-  <IconButton
-    component={RouterLink}
-    to="/PersonalAreaLogin"
-    aria-label="אזור אישי"
-    sx={{
-      color: "#FFF",
-      p: 0.4,
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 0.2,
-      "&:hover": { color: "#FFD700" },
-    }}
-  >
-    <BsPersonCircle size={16} />
-
-    <Typography
-      sx={{
-        textAlign: "center",
-        color: "#FFF",
-        fontSize: "8px",
-        lineHeight: 1,
-        letterSpacing: "0px",
-        whiteSpace: "nowrap",
-      }}
-    >
-      אזור אישי
-    </Typography>
-  </IconButton>
-
-  <Box
-    component="img"
-    src={logokoshr}
-    alt="כשר בהשגחת הרב מחפוד"
-    sx={{
-      width: 70,
-      height: 80,
-      objectFit: "contain",
-      ml: 1,
-    }}
-  />
-</Box>
-
-
-    {/* תפריט מובייל - שלושת הפסים בצד ימין */}
-    <Box
-      sx={{
-        display: { xs: "flex", md: "none" },
-        position: "absolute",
-        right: 8,
-        top: "50%",
-        transform: "translateY(-50%)",
-        zIndex: 5,
-      }}
-    >
-      <IconButton
-        onClick={toggleDrawer(true)}
-        aria-label="פתיחת תפריט"
-        sx={{
-          color: "#FFF",
-          "&:hover": { color: "#FFD700" },
-        }}
-      >
-        <MenuIcon fontSize="large" />
-      </IconButton>
-
-      <Drawer
-        anchor="right"
-        open={drawerOpen}
-        onClose={toggleDrawer(false)}
-        PaperProps={{
-          sx: {
-            backgroundColor: "rgba(0, 0, 0, 0.97)",
-            width: 260,
-            color: "#FFF",
-          },
-        }}
-      >
-        <Box dir="rtl" sx={{ p: 1 }}>
-          <List>
-            {[
-              { label: "דף הבית", to: "/" },
-              { label: "אוכל מוכן עד הבית", to: "/MainCourse" },
-              { label: "אודות ", to: "/about" },
-              { label: "צור קשר", to: "/contact" },
-              { label: "שאלות ותשובות", to: "/FAQAccordion" },
-            ].map((link) => (
-              <ListItem key={link.to} disablePadding>
-                <ListItemButton
-                  component={RouterLink}
-                  to={link.to}
-                  onClick={toggleDrawer(false)}
-                  sx={{
-                    justifyContent: "center",
-                    py: 1.2,
-                    border: "1px solid #444",
-                    borderRadius: 2,
-                    my: 0.5,
-                    color: "#FFF",
-                    "&:hover": {
-                      backgroundColor: "#222",
-                      borderColor: "#FFD700",
-                      color: "#FFD700",
-                    },
+          <AnimatePresence>
+            {isDropdownOpen && (
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: "100%",
+                  right: 0,
+                  pt: 1.6,
+                  zIndex: 999,
+                }}
+              >
+                <motion.div
+                  initial={{ opacity: 0, y: -10, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.97 }}
+                  transition={{ duration: 0.25 }}
+                  style={{
+                    minWidth: 270,
+                    padding: 8,
+                    borderRadius: 18,
+                    background:
+                      "linear-gradient(160deg, rgba(20,18,12,0.97), rgba(4,4,4,0.98))",
+                    border: "1px solid rgba(212,175,55,0.35)",
+                    boxShadow:
+                      "0 24px 60px rgba(0,0,0,0.75), 0 0 0 1px rgba(0,0,0,0.6), inset 0 1px 0 rgba(243,226,160,0.12)",
+                    backdropFilter: "blur(18px)",
+                    WebkitBackdropFilter: "blur(18px)",
+                    overflow: "hidden",
                   }}
                 >
-                  <ListItemText
-                    primary={link.label}
-                    sx={{ textAlign: "center" }}
-                  />
-                </ListItemButton>
-              </ListItem>
-            ))}
+                  {dropdownItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Box
+                        key={item.label}
+                        onClick={() => {
+                          if (item.onClick) {
+                            item.onClick();
+                          } else {
+                            navigate(item.to);
+                          }
+                          setIsDropdownOpen(false);
+                        }}
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1.6,
+                          p: "10px 12px",
+                          borderRadius: "12px",
+                          color: IVORY,
+                          fontSize: "0.97rem",
+                          cursor: "pointer",
+                          transition: "all 0.25s ease",
+                          "&:hover": {
+                            background:
+                              "linear-gradient(90deg, rgba(212,175,55,0.02), rgba(212,175,55,0.16))",
+                            color: GOLD_LIGHT,
+                            paddingRight: "16px",
+                          },
+                          "&:hover .row-badge": {
+                            background: GOLD_GRADIENT,
+                            color: "#000",
+                            borderColor: "transparent",
+                          },
+                        }}
+                      >
+                        <Box className="row-badge" sx={{ display: "contents" }}>
+                          {iconBadge(Icon, 36)}
+                        </Box>
+                        {item.label}
+                      </Box>
+                    );
+                  })}
+                </motion.div>
+              </Box>
+            )}
+          </AnimatePresence>
+        </Box>
+      </Box>
 
+      {/* לוגו כשרות - הכי ימינה במחשב */}
+      <Box
+        component="img"
+        src={logokoshr}
+        alt="כשר בהשגחת הרב מחפוד"
+        sx={{
+          display: { xs: "none", md: "block" },
+          position: "absolute",
+          right: { md: 8, lg: 12 },
+          top: "50%",
+          transform: "translateY(-50%)",
+          width: 130,
+          height: 140,
+          objectFit: "contain",
+          zIndex: 6,
+        }}
+      />
+
+      {/* אייקונים - משמאל ללוגו הכשרות במחשב */}
+      <Box
+        sx={{
+          display: { xs: "none", md: "flex" },
+          position: "absolute",
+          right: { md: 120, lg: 150 },
+          top: "50%",
+          transform: "translateY(-50%)",
+          alignItems: "center",
+          gap: 0.5,
+          zIndex: 6,
+        }}
+      >
+        <IconButton
+          component={RouterLink}
+          to="/PersonalAreaLogin"
+          aria-label="אזור אישי"
+          sx={{
+            color: GOLD,
+            p: 0.75,
+            display: "flex",
+            flexDirection: "column",
+            gap: 0.3,
+            transition: "all 0.3s ease",
+            "&:hover": {
+              color: GOLD_LIGHT,
+              backgroundColor: "rgba(212,175,55,0.1)",
+            },
+          }}
+        >
+          <BsPersonCircle size={20} />
+
+          <Typography
+            sx={{
+              textAlign: "center",
+              color: IVORY,
+              fontSize: "9px",
+              lineHeight: 1,
+              letterSpacing: "0px",
+              whiteSpace: "nowrap",
+            }}
+          >
+            אזור אישי
+          </Typography>
+        </IconButton>
+      </Box>
+
+      {/* אייקונים ולוגו כשרות - טלפון בצד שמאל */}
+      <Box
+        sx={{
+          display: { xs: "flex", md: "none" },
+          position: "absolute",
+          left: 4,
+          top: "50%",
+          transform: "translateY(-50%)",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 0,
+          zIndex: 6,
+        }}
+      >
+        <IconButton
+          component={RouterLink}
+          to="/PersonalAreaLogin"
+          aria-label="אזור אישי"
+          sx={{
+            color: GOLD,
+            p: 0.4,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 0.3,
+            "&:hover": { color: GOLD_LIGHT },
+          }}
+        >
+          <BsPersonCircle size={17} />
+
+          <Typography
+            sx={{
+              textAlign: "center",
+              color: IVORY,
+              fontSize: "8px",
+              lineHeight: 1,
+              letterSpacing: "0px",
+              whiteSpace: "nowrap",
+            }}
+          >
+            אזור אישי
+          </Typography>
+        </IconButton>
+
+        <Box
+          component="img"
+          src={logokoshr}
+          alt="כשר בהשגחת הרב מחפוד"
+          sx={{
+            width: 70,
+            height: 80,
+            objectFit: "contain",
+            ml: 1,
+          }}
+        />
+      </Box>
+
+      {/* תפריט מובייל - שלושת הפסים בצד ימין */}
+      <Box
+        sx={{
+          display: { xs: "flex", md: "none" },
+          position: "absolute",
+          right: 8,
+          top: "50%",
+          transform: "translateY(-50%)",
+          zIndex: 5,
+        }}
+      >
+        <IconButton
+          onClick={toggleDrawer(true)}
+          aria-label="פתיחת תפריט"
+          sx={{
+            color: GOLD,
+            width: 46,
+            height: 46,
+            border: "1px solid rgba(212,175,55,0.5)",
+            background:
+              "linear-gradient(135deg, rgba(212,175,55,0.14), rgba(212,175,55,0.02))",
+            transition: "all 0.3s ease",
+            "&:hover, &:active": {
+              color: GOLD_LIGHT,
+              boxShadow: "0 0 18px rgba(212,175,55,0.3)",
+            },
+          }}
+        >
+          <MenuIcon fontSize="medium" />
+        </IconButton>
+
+        <Drawer
+          anchor="right"
+          open={drawerOpen}
+          onClose={toggleDrawer(false)}
+          ModalProps={{
+            BackdropProps: {
+              sx: {
+                backgroundColor: "rgba(0,0,0,0.7)",
+                backdropFilter: "blur(4px)",
+              },
+            },
+          }}
+          PaperProps={{
+            sx: {
+              width: "min(86vw, 340px)",
+              color: IVORY,
+              background:
+                "radial-gradient(120% 60% at 100% 0%, rgba(212,175,55,0.14), transparent 55%), linear-gradient(180deg, #0c0b08 0%, #000000 100%)",
+              borderLeft: "1px solid rgba(212,175,55,0.45)",
+              borderRadius: "28px 0 0 28px",
+              boxShadow: "-20px 0 60px rgba(0,0,0,0.8)",
+              overflowX: "hidden",
+            },
+          }}
+        >
+          <Box
+            dir="rtl"
+            sx={{
+              p: 2,
+              pb: 3,
+              display: "flex",
+              flexDirection: "column",
+              minHeight: "100%",
+              boxSizing: "border-box",
+            }}
+          >
+            {/* כותרת הדיאלוג */}
             <Box
               sx={{
                 display: "flex",
                 alignItems: "center",
-                my: 2,
-                color: "#FFD700",
+                justifyContent: "space-between",
+                pb: 1.5,
+                position: "relative",
+                "&::after": {
+                  content: '""',
+                  position: "absolute",
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: "1px",
+                  background: GOLD_LINE,
+                },
               }}
             >
               <Box
+                component="img"
+                src={logo}
+                alt="אולם האירועים הפנינה"
                 sx={{
-                  flex: 1,
-                  height: "1px",
-                  bgcolor: "#555",
+                  height: 64,
+                  maxWidth: 170,
+                  objectFit: "contain",
+                  objectPosition: "right center",
                 }}
               />
-
-              <Box sx={{ px: 2, fontWeight: "bold" }}>
-                סוגי חבילות
-              </Box>
-
-              <Box
+              <IconButton
+                onClick={toggleDrawer(false)}
+                aria-label="סגירת תפריט"
                 sx={{
-                  flex: 1,
-                  height: "1px",
-                  bgcolor: "#555",
+                  color: GOLD,
+                  width: 40,
+                  height: 40,
+                  border: "1px solid rgba(212,175,55,0.4)",
+                  "&:hover": {
+                    background: GOLD_GRADIENT,
+                    color: "#000",
+                  },
                 }}
-              />
+              >
+                <FaTimes size={15} />
+              </IconButton>
             </Box>
 
-            {dropdownItems.map((item) => (
-              <ListItem key={item.label} disablePadding>
-                <ListItemButton
-                  component={item.to ? RouterLink : "div"}
-                  to={item.to}
-                  onClick={() => {
-                    if (item.onClick) {
-                      item.onClick();
-                    }
+            <List sx={{ pt: 1.5 }}>
+              {mobileLinks.map((link, i) => {
+                const Icon = link.icon;
+                return (
+                  <motion.div key={link.to} {...rowAnim(i)}>
+                    <ListItem disablePadding>
+                      <ListItemButton
+                        component={RouterLink}
+                        to={link.to}
+                        onClick={toggleDrawer(false)}
+                        sx={drawerRowSx}
+                      >
+                        <Box className="row-badge" sx={{ display: "contents" }}>
+                          {iconBadge(Icon)}
+                        </Box>
+                        <ListItemText
+                          primary={link.label}
+                          primaryTypographyProps={{
+                            fontSize: "1.02rem",
+                            fontWeight: 500,
+                          }}
+                          sx={{ textAlign: "right" }}
+                        />
+                      </ListItemButton>
+                    </ListItem>
+                  </motion.div>
+                );
+              })}
 
-                    toggleDrawer(false)();
-                  }}
+              {/* מפריד - סוגי חבילות */}
+              <motion.div {...rowAnim(mobileLinks.length)}>
+                <Box
                   sx={{
-                    justifyContent: "center",
-                    py: 1.2,
-                    border: "1px solid #444",
-                    borderRadius: 2,
-                    my: 0.5,
-                    color: "#FFF",
-                    "&:hover": {
-                      backgroundColor: "#222",
-                      borderColor: "#FFD700",
-                      color: "#FFD700",
-                    },
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1.5,
+                    my: 2.5,
                   }}
                 >
-                  <ListItemText
-                    primary={item.label}
-                    sx={{ textAlign: "center" }}
+                  <Box
+                    sx={{
+                      flex: 1,
+                      height: "1px",
+                      background:
+                        "linear-gradient(270deg, rgba(212,175,55,0.7), transparent)",
+                    }}
                   />
-                </ListItemButton>
-              </ListItem>
-            ))}
-          </List>
-        </Box>
-      </Drawer>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
+                      fontWeight: 700,
+                      fontSize: "1.05rem",
+                      ...goldText,
+                    }}
+                  >
+                    <FaShoppingBasket style={{ color: GOLD }} />
+                    סוגי חבילות
+                  </Box>
+                  <Box
+                    sx={{
+                      flex: 1,
+                      height: "1px",
+                      background:
+                        "linear-gradient(90deg, rgba(212,175,55,0.7), transparent)",
+                    }}
+                  />
+                </Box>
+              </motion.div>
+
+              {dropdownItems.map((item, i) => {
+                const Icon = item.icon;
+                return (
+                  <motion.div
+                    key={item.label}
+                    {...rowAnim(mobileLinks.length + 1 + i)}
+                  >
+                    <ListItem disablePadding>
+                      <ListItemButton
+                        component={item.to ? RouterLink : "div"}
+                        to={item.to}
+                        onClick={() => {
+                          if (item.onClick) {
+                            item.onClick();
+                          }
+
+                          toggleDrawer(false)();
+                        }}
+                        sx={drawerRowSx}
+                      >
+                        <Box className="row-badge" sx={{ display: "contents" }}>
+                          {iconBadge(Icon)}
+                        </Box>
+                        <ListItemText
+                          primary={item.label}
+                          primaryTypographyProps={{
+                            fontSize: "1.02rem",
+                            fontWeight: 500,
+                          }}
+                          sx={{ textAlign: "right" }}
+                        />
+                      </ListItemButton>
+                    </ListItem>
+                  </motion.div>
+                );
+              })}
+            </List>
+
+            {/* לוגו כשרות בתחתית הדיאלוג */}
+            <Box
+              sx={{
+                mt: "auto",
+                pt: 2,
+                display: "flex",
+                justifyContent: "center",
+                position: "relative",
+                "&::before": {
+                  content: '""',
+                  position: "absolute",
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: "1px",
+                  background: GOLD_LINE,
+                },
+              }}
+            >
+              <Box
+                component="img"
+                src={logokoshr}
+                alt="כשר בהשגחת הרב מחפוד"
+                sx={{ height: 84, objectFit: "contain", opacity: 0.95 }}
+              />
+            </Box>
+          </Box>
+        </Drawer>
+      </Box>
     </Box>
-  </Box>
-);
-
-
-
+  );
 };
 
 export default NavbarHome;

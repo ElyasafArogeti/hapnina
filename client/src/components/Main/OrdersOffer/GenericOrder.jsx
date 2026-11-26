@@ -505,8 +505,7 @@ const minEventDate = (() => {
   return (
     <Box dir="rtl" sx={{ bgcolor: CREAM, minHeight: "100vh", fontFamily: SANS }}>
       <NavbarHome sx={{ padding: 0, margin: 0 }} />
-      <br /> <br /> <br />
-      <br />
+      <Box sx={{ height: 90}} />
 
       <Snackbar open={!!errorMessage} autoHideDuration={6000} onClose={() => setErrorMessage(null)} anchorOrigin={{ vertical: "top", horizontal: "center" }}>
         <Alert severity="error" sx={{ whiteSpace: "pre-line" }}>{errorMessage}</Alert>

@@ -1258,8 +1258,7 @@ export default function Sabbath() {
   return (
     <Box sx={{ direction: "rtl", minHeight: "100vh", bgcolor: C.pearl, fontFamily: SANS }}>
       <NavbarHome sx={{ padding: 0, margin: 0 }} />
-      <br /> <br /> <br />
-      <br />
+      <Box sx={{ height: 90}} />
 
       {!isIntro && <JourneyBar step={step} maxStep={maxStep} onJump={goTo} total={total} />}
 

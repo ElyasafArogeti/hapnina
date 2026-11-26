@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-
+import { Helmet } from "react-helmet-async";
 import {
   Box,
   Button,
@@ -643,8 +643,18 @@ export default function MainCourse() {
           transition: "background-color 0.3s",
         }}
       >
+
+        <Helmet>
+          <title>הזמנת אוכל מוכן אונליין | קייטרינג הפנינה</title>
+          <meta
+            name="description"
+            content="הרכיבו סל קניות משלכם: סלטים, עוף, דגים ועוד. אוכל מוכן כשר למהדרין מקייטרינג הפנינה, הזמנה פשוטה אונליין."
+          />
+          <link rel="canonical" href="https://cateringhapnina.co.il/MainCourse" />
+        </Helmet>
+
         <NavbarHome sx={{ padding: 0, margin: 0 }} />
-        <br /> <br />  <br />   <br />
+       <Box sx={{ height: 90}} />
        
         {/* ============================================================ */}
         {/* מסך הפתיחה: תמונה, ברכה, מלל פתיחה, כפתור התחל */}

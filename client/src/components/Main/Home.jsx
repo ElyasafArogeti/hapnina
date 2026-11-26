@@ -1,6 +1,6 @@
 import  { useState, useEffect} from 'react';
 import { useLocation } from "react-router-dom";
-
+import { Helmet } from "react-helmet-async";
 import TextMove from "../Main/textMove";
 import NavbarHome from "../Main/NavbarHome";
 import { Typography, List,  ListItemText } from "@mui/material";
@@ -88,8 +88,19 @@ const navigate = useNavigate();
 
   return (
     <Box className={styles.mainHome}>
-      <NavbarHome/><br/><br/><br/><br/>
-  <FaqWidget />
+
+      <Helmet>
+  <title>קייטרינג הפנינה | קייטרינג כשר למהדרין לאירועים ואוכל מוכן</title>
+  <meta
+    name="description"
+    content="קייטרינג הפנינה: קייטרינג כשר למהדרין לחתונות, בר מצווה, ברית ואירועים, וגם אוכל מוכן להזמנה אונליין. למעלה מ-15 שנות ניסיון. התקשרו וקבלו הצעת מחיר."
+  />
+  <link rel="canonical" href="https://cateringhapnina.co.il/" />
+      </Helmet>
+
+      <NavbarHome/>
+       <Box sx={{ height: 90}} />
+      <FaqWidget />
        <TextMove/> 
 
 {/*סרטון התחלתי פתיח יוקרתי – קייטרינג הפנינה */}

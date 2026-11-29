@@ -25,10 +25,12 @@ const REGIONS={'ירושלים והסביבה':300,'בית שמש והסביבה
 const NO_ROUND=[3,8,11,12,28,29];
 const roundW=w=>w<500?w:Math.ceil(w/500)*500;
 
-/* ---------- התאמת תמונות: משאיר רק אותיות עבריות, מתעלם מסיומת/סיומת רנדומלית של Cloudinary ---------- */
-const norm=s=>String(s||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[^\u05D0-\u05EA]/g,'');
+/* ---------- התאמת תמונות: משאיר אותיות עבריות וספרות, מתעלם מסיומת קובץ ומסיומת רנדומלית של Cloudinary ---------- */
+const strip=s=>String(s||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/_[a-z0-9]{6}$/i,'');
+const norm=s=>strip(s).replace(/[^\u05D0-\u05EA0-9]/g,'');
+const nums=s=>s.replace(/[^0-9]/g,'');
 const buildMap=arr=>{const m=new Map();(arr||[]).forEach(i=>{const url=i.url||i.secure_url;[i.display_name,i.public_id&&String(i.public_id).split('/').pop(),i.filename,i.name].forEach(n=>{const k=norm(n);if(k&&url&&!m.has(k))m.set(k,url)})});return m};
-const findImg=(m,name)=>{const k=norm(name);if(!k)return null;if(m.has(k))return m.get(k);for(const[key,url]of m)if(key.length>2&&(key.includes(k)||k.includes(key)))return url;return null};
+const findImg=(m,name)=>{const k=norm(name);if(!k)return null;if(m.has(k))return m.get(k);for(const[key,url]of m)if(key.length>2&&nums(key)===nums(k)&&(key.includes(k)||k.includes(key)))return url;return null};
 
 
 
@@ -64,8 +66,8 @@ useEffect(() => {
 const toggle=(k,id,checked,max)=>setSel(p=>checked?(p[k].length>=max||p[k].includes(id)?p:{...p,[k]:[...p[k],id]}):{...p,[k]:p[k].filter(x=>x!==id)});
 const tot=k=>Object.entries(qty[k]).filter(([id])=>sel[k].some(s=>String(s)===id)).reduce((a,[,v])=>a+Number(v||0),0);
 
-/* בדיקה: בדיוק המכסה בכל קטגוריה */
-const checkCounts=()=>{const bad=CATS.filter(c=>sel[c.k].length!==c.max).map(c=>`${c.n}: נבחרו ${sel[c.k].length} מתוך ${c.max}`);if(bad.length){setErrMsg('יש לבחור בדיוק את המכסה בכל קטגוריה. '+bad.join(' | '));return false}setErrMsg(null);return true};
+/* בדיקה: חייבים לבחור לפחות מנה אחת (אפשר גם קטגוריה אחת בלבד) */
+const checkCounts=()=>{const any=CATS.some(c=>sel[c.k].length>0);if(!any){setErrMsg('יש לבחור לפחות מנה אחת כדי לקבל הצעת מחיר');return false}setErrMsg(null);return true};
 const openDetails=()=>{if(checkCounts())setLoginOpen(true)};
 
 
@@ -117,11 +119,13 @@ const openQty = () => {
 
   setLoginOpen(false);
   setErrMsg(null);
+  // אם לא נבחרו מנות ראשונות/עיקריות - אין צורך בהגדרת כמויות, ממשיכים ישר להצעה
+  if (sel.first_courses.length + sel.main_courses.length === 0) { handleSubmit(); return; }
   setQtyOpen(true);
 };
 
 const handleSubmit=()=>{
-for(const[k,n]of[['first_courses','מנות ראשונות'],['main_courses','מנות עיקריות']]){const t=tot(k);if(t!==guestCount){setErrMsg(`סך ${n} חייב להיות בדיוק ${guestCount} (הוזן ${t})`);return}}
+for(const[k,n]of[['first_courses','מנות ראשונות'],['main_courses','מנות עיקריות']]){if(sel[k].length===0)continue;const t=tot(k);if(t!==guestCount){setErrMsg(`סך ${n} חייב להיות בדיוק ${guestCount} (הוזן ${t})`);return}}
 setErrMsg(null);let total=0;const out={};
 CATS.forEach(c=>{out[c.k]=sel[c.k].map(id=>{const d=inv[c.k].find(x=>Number(x.id)===Number(id));if(!d)return null;
 const w=Number(d.weight),p=Number(d.price),q=Number(qty[c.k]?.[id]||0);let tw,pr;
@@ -231,7 +235,7 @@ return(<div>
 <DialogTitle sx={{color:G,fontWeight:700,textAlign:'center'}}>עזור לנו לדעת מה רצונך</DialogTitle>
 <DialogContent>
 <Typography sx={{color:MU,textAlign:'center',mb:1}}>הגדר את כמות המנות במדויק עבור כל מנה שבחרת. בכל קטגוריה הסכום חייב להיות <strong style={{color:G}}>{guestCount}</strong> מנות.</Typography>
-{[['first_courses','מנות ראשונות'],['main_courses','מנות עיקריות']].map(([k,n])=>{const t=tot(k);return(<Box key={k} mt={3}>
+{[['first_courses','מנות ראשונות'],['main_courses','מנות עיקריות']].filter(([k])=>sel[k].length>0).map(([k,n])=>{const t=tot(k);return(<Box key={k} mt={3}>
 <Typography variant="h6" sx={{fontWeight:700,color:G,borderBottom:`1px solid ${G}55`,pb:.5}}>{n}</Typography>
 {sel[k].map(id=>{const d=inv[k].find(x=>Number(x.id)===Number(id));return(<Grid container spacing={1} key={id} alignItems="center" sx={{mt:1}}>
 <Grid size={{xs:12,sm:6}}><Typography sx={{color:TX}}>{d?.dish_name}</Typography></Grid>
@@ -348,6 +352,8 @@ return(<div>
 <Typography variant="body2" sx={{mt:3,fontStyle:'italic',color:MU}}>שימו לב: שליחת ההזמנה הינה שלב ראשוני בלבד ואינה מהווה התחייבות לתשלום או לאישור סופי.</Typography>
 <Box sx={{mt:4}}><Button sx={goldBtn} onClick={()=>nav('/')}>סגור</Button></Box>
 </DialogContent></Box></Dialog>
+
+
  {/* כפתורי קשר צפים - וואטסאפ וטלפון */}
       <Box
         sx={{

@@ -857,7 +857,7 @@ const minEventDate = (() => {
           <TextField fullWidth label="מספר מוזמנים" type="number" value={guestCount === 0 ? "" : guestCount} onChange={(e) => setGuestCount(Number(e.target.value))} sx={fieldSx} error={Boolean(errors.guestCount)} helperText={errors.guestCount || `מינימום ${MIN_GUESTS} מוזמנים`} />
            <TextField
           fullWidth
-          label="תאריך ביצוע ההזמנה"
+          label="למי רוצים את ההזמנה"
           type="date"
           InputLabelProps={{ shrink: true }}
           inputProps={{ min: minEventDate }}

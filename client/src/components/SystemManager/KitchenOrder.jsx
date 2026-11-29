@@ -109,7 +109,7 @@ const KitchenOrder = () => {
 
   /* ---------- סטייטים: פרטי משלוח / נהג למסמך ---------- */
   const [includeDriverBox, setIncludeDriverBox] = useState(true);
-  const [delivery, setDelivery] = useState({ customerName: eventOwner || '', phone: phoneNumber || '', address: address || '', deliveryTime: '', driverFee: '', driverName: '', driverPhone: '' });
+  const [delivery, setDelivery] = useState({ customerName: eventOwner || '', phone: phoneNumber || '', address: address || '', deliveryTime: '', driverName: '', driverPhone: '' });
   const [kitchenMessage, setKitchenMessage] = useState('');
   const [pickupTime, setPickupTime] = useState('');
 
@@ -286,7 +286,7 @@ const KitchenOrder = () => {
         ${line('טלפון למסירה', delivery.phone)}
         ${line('כתובת', delivery.address, 90)}
         ${line('שעת מסירה', delivery.deliveryTime)}
-        ${line('סכום לנהג', delivery.driverFee ? `₪ ${delivery.driverFee}` : '')}
+
         ${line('שם הנהג', delivery.driverName)}
         ${line('טלפון הנהג', delivery.driverPhone)}
       </div>` : '';
@@ -665,7 +665,6 @@ ${forKitchen && kitchenMessage.trim() ? `<div style="padding:5px;background:#fff
               <TextField size="small" label="טלפון למסירה" value={delivery.phone} onChange={(e) => setDeliveryField('phone', e.target.value)} />
               <TextField size="small" label="כתובת מדויקת למשלוח" value={delivery.address} onChange={(e) => setDeliveryField('address', e.target.value)} />
               <TextField size="small" type="time" label="שעת מסירה" InputLabelProps={{ shrink: true }} value={delivery.deliveryTime} onChange={(e) => setDeliveryField('deliveryTime', e.target.value)} />
-              <TextField size="small" type="number" label="סכום לנהג ₪" value={delivery.driverFee} onChange={(e) => setDeliveryField('driverFee', e.target.value)} />
               <TextField size="small" label="שם הנהג" value={delivery.driverName} onChange={(e) => setDeliveryField('driverName', e.target.value)} />
               <TextField size="small" type="tel" label="טלפון הנהג" value={delivery.driverPhone} onChange={(e) => setDeliveryField('driverPhone', e.target.value)} />
             </Box>

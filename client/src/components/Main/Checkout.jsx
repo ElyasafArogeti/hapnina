@@ -1438,7 +1438,7 @@ const minEventDate = (() => {
                 />
                  <TextField
                  fullWidth
-                 label="תאריך ביצוע ההזמנה"
+                 label=" למתי תרצו את ההזמנה "
                  type="date"
                  InputLabelProps={{ shrink: true }}
                  inputProps={{ min: minEventDate }}

@@ -193,16 +193,32 @@ app.post("/api/verifyToken", authenticateToken , (req, res) => { // אם הטו�
 
 
 
-//-----------התחברות אזור אישי----------------------------------------------------------------
+
+//-----------התחברות לאזור אישי -----------
+
+const normPhone = (p) => {
+  // מנרמל טלפון: משאיר ספרות בלבד, וממיר 972 / +972 ל-0
+  let d = String(p || "").replace(/\D/g, "");
+  if (d.startsWith("972")) d = "0" + d.slice(3);
+  return d;
+};
+const findUserIdsByPhone = async (phone) => {
+  const [rows] = await connection.query(
+    "SELECT id FROM users WHERE REPLACE(REPLACE(phone, '-', ''), ' ', '') = ?",
+    [phone]
+  );
+  return rows.map((r) => r.id);
+};
+//---------------מציאת הלקוח לפי מספר טלפון---------------------------------------------------
 app.post("/api/login", async (req, res) => {
-  const { userName, password } = req.body;
-  if (!userName || !password) {
-    return res.status(400).json({ error: "אנא ספק את שם המשתמש והסיסמה בצורה תקינה." });
-  }
-  // בדיקה אם המשתמש הוא מנהל
-  if (isManager(userName)) {
+  const { userName, password, phone } = req.body;
+
+  // ---- מנהל: נשאר עם שם משתמש + סיסמה כמו קודם ----
+  if (userName && isManager(userName)) {
+    if (!password) {
+      return res.status(400).json({ error: "נדרשת סיסמת מנהל." });
+    }
     const manager = managers.find((m) => m.userName === userName);
-    // בדיקת סיסמה
     const passwordMatch = bcrypt.compareSync(password, manager.password);
     if (!passwordMatch) {
       console.log("Incorrect manager password.");
@@ -215,21 +231,25 @@ app.post("/api/login", async (req, res) => {
       role: "manager",
     });
   }
-  try {  // חיפוש משתמש רגיל בבסיס נתונים
-    const [rows] = await connection.query("SELECT * FROM users WHERE name = ?", [userName]);
-    const user = rows[0]; 
-    if (!user) {
-      console.log("User not found.");
-      return res.status(401).json({ error: "שם משתמש או סיסמה שגוייה." });
+
+  // ---- לקוח: בדיקה אחת בלבד - קיים מספר טלפון כזה? (השם לא נבדק) ----
+  const cleanPhone = normPhone(phone);
+  if (cleanPhone.length < 9 || cleanPhone.length > 10) {
+    return res.status(400).json({ error: "נא להזין מספר טלפון תקין." });
+  }
+
+  try {
+    const ids = await findUserIdsByPhone(cleanPhone);
+    if (ids.length === 0) {
+      return res.status(404).json({ error: "לא נמצאה הזמנה עבור מספר הטלפון הזה." });
     }
-    // בדיקת סיסמה
-    const passwordMatch = bcrypt.compareSync(password, user.password); 
-    if (!passwordMatch) {
-      return res.status(401).json({ error: "שם משתמש או סיסמה שגוי." });
-    }
-    const token = jwt.sign({ userName, role: "user" }, JWT_SECRET, { expiresIn: "1h" });  
-   return res.status(200).json({
-      message: `שלום ${userName}, ברוך הבא לאזור האישי שלך`,
+    const token = jwt.sign(
+      { userName: userName || "", phone: cleanPhone, role: "user" },
+      JWT_SECRET,
+      { expiresIn: "1h" }
+    );
+    return res.status(200).json({
+      message: `שלום ${userName || ""}, ברוך הבא לאזור האישי שלך`,
       token,
       role: "user",
     });
@@ -238,25 +258,28 @@ app.post("/api/login", async (req, res) => {
     res.status(500).json({ error: "שגיאה בשרת. אנא נסה שוב מאוחר יותר." });
   }
 });
-
-//------------נתיב לשליפת הזמנות לפי משתמש --------------------------------------------------------------------
+//------------נתיב לשליפת הזמנות לפי מספר טלפון--------------------------------
 app.get("/api/OrderPersonalArea", async (req, res) => {
-
-  const token = req.headers.authorization?.split(" ")[1]; // שליפה של ה-token מה-header
+  const token = req.headers.authorization?.split(" ")[1];
   if (!token) {
     return res.status(403).json({ error: "אין טוקן, גישה לא מורשית." });
   }
   try {
-    const decoded = jwt.verify(token, JWT_SECRET); // בדיקה אם ה-token חוקי
-    const { userName } = decoded; // שליפה של שם המשתמש מה-token
-
-    const [userRows] = await connection.query("SELECT * FROM users WHERE name = ?", [userName]);
-    const user = userRows[0];
-    if (!user) {
-      return res.status(404).json({ error: "לא נמצא משתמש עם שם זה." });
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const { userName, phone } = decoded;
+    if (!phone) {
+      return res.status(403).json({ error: "גישה לא מורשית." });
     }
-    // חיפוש הזמנות עבור המשתמש
-    const [orders] = await connection.query("SELECT * FROM orders WHERE user_id = ?", [user.id]);
+
+    const ids = await findUserIdsByPhone(phone);
+    if (ids.length === 0) {
+      return res.status(404).json({ error: "לא נמצאה הזמנה עבור מספר הטלפון הזה." });
+    }
+
+    const [orders] = await connection.query(
+      "SELECT * FROM orders WHERE user_id IN (?)",
+      [ids]
+    );
     res.status(200).json({ orders, userName });
   } catch (err) {
     console.error("Error verifying token:", err);
@@ -264,45 +287,113 @@ app.get("/api/OrderPersonalArea", async (req, res) => {
   }
 });
 
-//--------------------רישום לאתר אזור אישי --------------------------------------------------------------------
-// רישום סיסמה לאזור האישי
-app.post("/api/registerPersonalArea", async (req, res) => {
-  const { email, password } = req.body;
-
-  if (!email || !password) {
-    return res.status(400).json({ success: false, error: "יש למלא מייל וסיסמה." });
-  }
-
-  try {
-    const [rows] = await connection.query(
-      "SELECT * FROM users WHERE email = ?",
-      [email]
-    );
-
-    if (rows.length === 0) {
-      return res.status(404).json({ success: false, error: "משתמש לא נמצא במערכת." });
-    }
-
-    // יצירת hash של הסיסמה
-    const saltRounds = 10;
-    const hashedPassword = await bcrypt.hash(password, saltRounds);
-
-    // עדכון הסיסמה המוצפנת במסד
-    await connection.query(
-      "UPDATE users SET password = ? WHERE email = ?",
-      [hashedPassword, email]
-    );
-
-    return res.status(200).json({ success: true, message: "ההרשמה בוצעה בהצלחה!" });
-
-  } catch (err) {
-    console.error("Error during registerPersonalArea:", err);
-    res.status(500).json({ success: false, error: "שגיאת שרת. אנא נסה שוב מאוחר יותר." });
-  }
-});
 
 
 
+// //---------התחברות לאזור האישי הישן  --------------------------------------------------------------
+// app.post("/api/login", async (req, res) => {
+//   const { userName, password } = req.body;
+//   if (!userName || !password) {
+//     return res.status(400).json({ error: "אנא ספק את שם המשתמש והסיסמה בצורה תקינה." });
+//   }
+//   // בדיקה אם המשתמש הוא מנהל
+//   if (isManager(userName)) {
+//     const manager = managers.find((m) => m.userName === userName);
+//     // בדיקת סיסמה
+//     const passwordMatch = bcrypt.compareSync(password, manager.password);
+//     if (!passwordMatch) {
+//       console.log("Incorrect manager password.");
+//       return res.status(401).json({ error: "שם משתמש או סיסמה שגויים." });
+//     }
+//     const token = jwt.sign({ userName, role: "manager" }, JWT_SECRET, { expiresIn: "1h" });
+//     return res.status(200).json({
+//       message: `שלום ${userName}, המנהל הינך עובר למערכת הניהול שלך`,
+//       token,
+//       role: "manager",
+//     });
+//   }
+//   try {  // חיפוש משתמש רגיל בבסיס נתונים
+//     const [rows] = await connection.query("SELECT * FROM users WHERE name = ?", [userName]);
+//     const user = rows[0]; 
+//     if (!user) {
+//       console.log("User not found.");
+//       return res.status(401).json({ error: "שם משתמש או סיסמה שגוייה." });
+//     }
+//     // בדיקת סיסמה
+//     const passwordMatch = bcrypt.compareSync(password, user.password); 
+//     if (!passwordMatch) {
+//       return res.status(401).json({ error: "שם משתמש או סיסמה שגוי." });
+//     }
+//     const token = jwt.sign({ userName, role: "user" }, JWT_SECRET, { expiresIn: "1h" });  
+//    return res.status(200).json({
+//       message: `שלום ${userName}, ברוך הבא לאזור האישי שלך`,
+//       token,
+//       role: "user",
+//     });
+//   } catch (err) {
+//     console.error("Error during user authentication:", err);
+//     res.status(500).json({ error: "שגיאה בשרת. אנא נסה שוב מאוחר יותר." });
+//   }
+// });
+// //------------נתיב לשליפת הזמנות לפי משתמש --------------------------------------------------------------------
+// app.get("/api/OrderPersonalArea", async (req, res) => {
+
+//   const token = req.headers.authorization?.split(" ")[1]; // שליפה של ה-token מה-header
+//   if (!token) {
+//     return res.status(403).json({ error: "אין טוקן, גישה לא מורשית." });
+//   }
+//   try {
+//     const decoded = jwt.verify(token, JWT_SECRET); // בדיקה אם ה-token חוקי
+//     const { userName } = decoded; // שליפה של שם המשתמש מה-token
+
+//     const [userRows] = await connection.query("SELECT * FROM users WHERE name = ?", [userName]);
+//     const user = userRows[0];
+//     if (!user) {
+//       return res.status(404).json({ error: "לא נמצא משתמש עם שם זה." });
+//     }
+//     // חיפוש הזמנות עבור המשתמש
+//     const [orders] = await connection.query("SELECT * FROM orders WHERE user_id = ?", [user.id]);
+//     res.status(200).json({ orders, userName });
+//   } catch (err) {
+//     console.error("Error verifying token:", err);
+//     res.status(401).json({ error: "ה-token לא תקין או פג תוקף." });
+//   }
+// });
+// //--------------------רישום לאתר אזור אישי --------------------------------------------------------------------
+// app.post("/api/registerPersonalArea", async (req, res) => {
+//   const { email, password } = req.body;
+
+//   if (!email || !password) {
+//     return res.status(400).json({ success: false, error: "יש למלא מייל וסיסמה." });
+//   }
+
+//   try {
+//     const [rows] = await connection.query(
+//       "SELECT * FROM users WHERE email = ?",
+//       [email]
+//     );
+
+//     if (rows.length === 0) {
+//       return res.status(404).json({ success: false, error: "משתמש לא נמצא במערכת." });
+//     }
+
+//     // יצירת hash של הסיסמה
+//     const saltRounds = 10;
+//     const hashedPassword = await bcrypt.hash(password, saltRounds);
+
+//     // עדכון הסיסמה המוצפנת במסד
+//     await connection.query(
+//       "UPDATE users SET password = ? WHERE email = ?",
+//       [hashedPassword, email]
+//     );
+
+//     return res.status(200).json({ success: true, message: "ההרשמה בוצעה בהצלחה!" });
+
+//   } catch (err) {
+//     console.error("Error during registerPersonalArea:", err);
+//     res.status(500).json({ success: false, error: "שגיאת שרת. אנא נסה שוב מאוחר יותר." });
+//   }
+// });
 
 
             /*inventory   דף ניהול תפריט מורחב*/

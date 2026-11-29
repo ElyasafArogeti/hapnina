@@ -75,41 +75,84 @@ const NavbarHome = () => {
 
   //  שליחת הנתונים לתפריט הגנרי
   const handleNavigateToBarMitzvah = () => {
-    //בר מצווה
-    const eventImage =
-      "https://res.cloudinary.com/dhkegagjk/image/upload/v1795002343/%D7%97%D7%92%D7%99%D7%92%D7%AA_%D7%91%D7%A8_%D7%95%D7%91%D7%AA_%D7%9E%D7%A6%D7%95%D7%95%D7%94_%D7%97%D7%92%D7%99%D7%92%D7%99%D7%AA_ypm6ct.png";
+    //   תפריט שבע ברכות מחליף את בר מצווה 
+    
+    // //בר מצווה
+    // const eventImage =
+    //   "https://res.cloudinary.com/dhkegagjk/image/upload/v1795002343/%D7%97%D7%92%D7%99%D7%92%D7%AA_%D7%91%D7%A8_%D7%95%D7%91%D7%AA_%D7%9E%D7%A6%D7%95%D7%95%D7%94_%D7%97%D7%92%D7%99%D7%92%D7%99%D7%AA_ypm6ct.png";
 
+    // navigate("/GenericOrder", {
+    //   state: {
+    //     eventName: "בר/בת מצווה",
+    //     minGuests: 60,
+    //     pricePerDish: 110,
+    //     selectionLimits: {
+    //       salads: 8,
+    //       first_courses: 2,
+    //       main_courses: 2,
+    //       side_dishes: 2,
+    //     },
+    //     eventImage,
+    //     hiddenItems: {
+    //       salads: [
+    //         "חסה, שרי ונבטים ברוטב",
+    //         "מטבוחה",
+    //         "שרי בבזיליקום",
+    //         "פלפל מתוק בצבעים",
+    //         "סלט בטטה",
+    //         "סלט ירוק",
+    //       ],
+    //       first_courses: [
+    //         "נסיכת הנילוס מזרחי",
+    //         "ארטישוק ממולא בשר",
+    //         "כבדי עוף מוקפצים",
+    //         "פילה סלמון ברוטב פסטו",
+    //         "פילה סלמון ברוטב אדם",
+    //         "מוסקה בשרית",
+    //         "מאפה פילו במילוי פרגית",
+    //         "קרואסון אסאדו",
+    //         "דג טונה",
+    //       ],
+    //       main_courses: [
+    //         "כרעיים עוף ממולא",
+    //         "חזה עוף ממולא",
+    //         "אצבעות אסאדו בסגנון השף",
+    //         "צלי בקר מספר 5",
+    //         "צלי בקר מספר 6",
+    //         "בשר ראש עם חומוס",
+    //         "פרגית ממולא",
+    //       ],
+    //       side_dishes: [
+    //         "זיתים מרוקאים",
+    //         "ארטישוק ופטריות",
+    //         "קוסקוס + מרק ירקות",
+    //         "טנזיה",
+    //       ],
+    //     },
+    //   },
+    // });
+
+     //שבע ברכות 
     navigate("/GenericOrder", {
       state: {
-        eventName: "בר/בת מצווה",
-        minGuests: 60,
-        pricePerDish: 110,
+        eventName: " שבע ברכות ",
+        minGuests: 30,
+        pricePerDish: 77,
         selectionLimits: {
-          salads: 8,
-          first_courses: 2,
+          salads: 5,
           main_courses: 2,
           side_dishes: 2,
         },
-        eventImage,
+        eventImage:
+          "https://res.cloudinary.com/dhkegagjk/image/upload/v1795963455/%D7%9B%D7%A8%D7%98%D7%99%D7%A1_%D7%91%D7%A8%D7%9B%D7%95%D7%AA_%D7%A9%D7%91%D7%A2_%D7%91%D7%A8%D7%9B%D7%95%D7%AA_%D7%90%D7%9C%D7%92%D7%A0%D7%98%D7%99_u94vaz.png",
         hiddenItems: {
           salads: [
             "חסה, שרי ונבטים ברוטב",
-            "מטבוחה",
-            "שרי בבזיליקום",
-            "פלפל מתוק בצבעים",
-            "סלט בטטה",
             "סלט ירוק",
-          ],
-          first_courses: [
-            "נסיכת הנילוס מזרחי",
-            "ארטישוק ממולא בשר",
-            "כבדי עוף מוקפצים",
-            "פילה סלמון ברוטב פסטו",
-            "פילה סלמון ברוטב אדם",
-            "מוסקה בשרית",
-            "מאפה פילו במילוי פרגית",
-            "קרואסון אסאדו",
-            "דג טונה",
+            "קינואה",
+            "גזר מרוקאי מבושל",
+            "תפו'א במיונז",
+            "סלט בטטה",
           ],
           main_courses: [
             "כרעיים עוף ממולא",
@@ -119,17 +162,15 @@ const NavbarHome = () => {
             "צלי בקר מספר 6",
             "בשר ראש עם חומוס",
             "פרגית ממולא",
+            "רוסטביף",
           ],
-          side_dishes: [
-            "זיתים מרוקאים",
-            "ארטישוק ופטריות",
-            "קוסקוס + מרק ירקות",
-            "טנזיה",
-          ],
+          side_dishes: ["ארטישוק ופטריות", "טנזיה", "פטוצ'יני"],
         },
       },
     });
   };
+
+
   const handleNavigateToBrit = () => {
     //ברית
     navigate("/GenericOrder", {
@@ -212,10 +253,13 @@ const NavbarHome = () => {
     });
   };
 
+
+  
   // קישורים לסוגים בתצוגת מובייל
   const dropdownItems = [
     { label: "חבילת שבת מפוארת", to: "/Sabbath", icon: FaWineGlassAlt },
     // { label: "חבילת בר/בת מצווה", onClick: handleNavigateToBarMitzvah, icon: FaTorah },
+     { label: "חבילת שבע ברכות", onClick: handleNavigateToBarMitzvah, icon: FaTorah },
     { label: "חבילת ברית מילה", onClick: handleNavigateToBrit, icon: FaBaby },
     { label: "חבילת אזכרה", onClick: handleNavigateToRentals, icon: FaDove },
   ];

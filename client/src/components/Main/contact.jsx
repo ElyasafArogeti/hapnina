@@ -204,6 +204,8 @@ const Contact = () => {
         direction: 'rtl',
         minHeight: '100vh',
         color: ivory,
+         width: '100%',
+        overflowX: 'clip',   // <-- זה התיקון
       }}
     >
       <Helmet>
@@ -217,6 +219,8 @@ const Contact = () => {
       
       <style>
         {`
+          html, body { overflow-x: hidden; max-width: 100%; }
+          
           @import url('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&display=swap');
 
           @keyframes ctFadeInUp {
